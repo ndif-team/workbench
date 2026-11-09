@@ -13,7 +13,9 @@ import { toolTypeFromDisplay } from "@/lib/toolSupport";
  * `tgtFreeze` are JSON arrays; `options` is a JSON object of the picks for the
  * options the tool takes on the model (`ToolOptionValues`); `deploy=true`
  * creates an empty chart for a model that is being deployed; `workspaceId`
- * files the chart in that workspace instead of the default one.
+ * files the chart in that workspace instead of the default one. `tool=Chat`
+ * starts a chat instead (`ChatLaunch`), with `prompt` as its first message, in
+ * `mode` when given.
  */
 const CHART_LAUNCH_PARAMS = [
     "tool",
@@ -27,6 +29,7 @@ const CHART_LAUNCH_PARAMS = [
     "options",
     "deploy",
     "workspaceId",
+    "mode",
 ] as const;
 
 export type ChartLaunchRequest = Partial<Record<(typeof CHART_LAUNCH_PARAMS)[number], string>>;

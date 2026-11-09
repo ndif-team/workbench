@@ -1,3 +1,4 @@
+import { ChartOrigins } from "@/lib/chartLaunch";
 import { newChartPath } from "@/lib/chartRoutes";
 
 /**
@@ -64,4 +65,15 @@ export function pendingRequestPath(request: PendingRequest): string {
     if (request.options) params.set("options", request.options);
     if (request.deploy) params.set("deploy", request.deploy);
     return newChartPath(params);
+}
+
+/**
+ * Sends `/new` on to a launch still waiting on sign-in, which takes precedence
+ * over the URL's own request; true when there was one.
+ */
+export function resumePendingRequest(router: { replace: (href: string) => void }): boolean {
+    const pendingRequest = getPendingRequest();
+    if (!pendingRequest) return false;
+    router.replace(ChartOrigins.tag(pendingRequestPath(pendingRequest), "resumed"));
+    return true;
 }
