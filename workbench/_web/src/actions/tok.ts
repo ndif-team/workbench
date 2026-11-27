@@ -18,11 +18,16 @@ async function getTokenizer(modelName: string): Promise<PreTrainedTokenizer> {
 
 /**
  * A prompt as a model's chat template lays it out: the first message of a
- * conversation the model is about to answer. This renders the same tokens
- * nnsightful's `ChatTemplate` runs a `template: "chat"` prompt on, so that the
- * positions picked on screen are the ones a run patches.
+ * conversation, up to where the text of the model's reply begins. This
+ * renders the same tokens nnsightful's `ChatTemplate` runs a
+ * `template: "chat"` prompt on, so that the positions picked on screen are
+ * the ones a run patches.
  */
 class ChatPrompt {
+    /** The stand-in reply `render` cuts the conversation at (nnsightful's
+     * `ChatTemplate.REPLY`). */
+    private static readonly REPLY = "ZQXREPLYZQX";
+
     /** The templates repos keep in a file of their own, by model. transformers.js
      * reads only the one inside `tokenizer_config.json`. */
     private static readonly files = new Map<string, Promise<string | undefined>>();
@@ -45,6 +50,39 @@ class ChatPrompt {
     }
 
     /**
+     * `prompt` as a user's message, up to where the reply's text begins: the
+     * conversation rendered with a stand-in reply and cut where that reply
+     * starts, which keeps whatever the template writes in front of a reply's
+     * text (its generation prompt, and on some models a turn or channel
+     * marker or an empty thinking block). Falls back to the generation
+     * prompt for a template that cannot render a reply, or that renders the
+     * conversation before it differently.
+     */
+    private static render(
+        tokenizer: PreTrainedTokenizer,
+        prompt: string,
+        template: string | undefined,
+    ): string {
+        const options = { tokenize: false, ...(template ? { chat_template: template } : {}) };
+        const user = { role: "user", content: prompt };
+        const prompted = tokenizer.apply_chat_template([user], {
+            ...options,
+            add_generation_prompt: true,
+        }) as string;
+        let replied: string;
+        try {
+            replied = tokenizer.apply_chat_template(
+                [user, { role: "assistant", content: ChatPrompt.REPLY }],
+                options,
+            ) as string;
+        } catch {
+            return prompted;
+        }
+        const cut = replied.lastIndexOf(ChatPrompt.REPLY);
+        return cut < 0 || !replied.startsWith(prompted) ? prompted : replied.slice(0, cut);
+    }
+
+    /**
      * The token ids of `prompt` as a user's message, and how many of them at
      * each end are the template's own. The template is applied once, to ids:
      * its text already holds the special tokens. The prompt is found in the
@@ -58,11 +96,7 @@ class ChatPrompt {
         prompt: string,
     ): Promise<{ ids: number[]; head: number; tail: number }> {
         const template = tokenizer.chat_template ? undefined : await ChatPrompt.file(model);
-        const text = tokenizer.apply_chat_template([{ role: "user", content: prompt }], {
-            tokenize: false,
-            add_generation_prompt: true,
-            ...(template ? { chat_template: template } : {}),
-        }) as string;
+        const text = ChatPrompt.render(tokenizer, prompt, template);
         const encode = (part: string) =>
             Array.from(tokenizer.encode(part, { add_special_tokens: false })) as number[];
         const ids = encode(text);
