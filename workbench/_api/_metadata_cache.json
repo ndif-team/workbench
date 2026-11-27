@@ -3,6 +3,7 @@
     "EleutherAI/gpt-j-6b": {
       "name": "EleutherAI/gpt-j-6b",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 28,
       "params": "unknown",
       "gated": false
@@ -10,6 +11,7 @@
     "allenai/OLMo-2-1124-13B": {
       "name": "allenai/OLMo-2-1124-13B",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 40,
       "params": "14B",
       "gated": true
@@ -17,6 +19,7 @@
     "allenai/OLMoE-1B-7B-0924-Instruct": {
       "name": "allenai/OLMoE-1B-7B-0924-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 16,
       "params": "7B",
       "gated": false
@@ -24,6 +27,7 @@
     "meta-llama/Llama-3.1-70B": {
       "name": "meta-llama/Llama-3.1-70B",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 80,
       "params": "71B",
       "gated": true
@@ -31,6 +35,7 @@
     "Qwen/Qwen2.5-7B": {
       "name": "Qwen/Qwen2.5-7B",
       "is_chat": false,
+      "chat_template": true,
       "n_layers": 28,
       "params": "8B",
       "gated": false
@@ -38,6 +43,7 @@
     "meta-llama/Llama-3.3-70B-Instruct": {
       "name": "meta-llama/Llama-3.3-70B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 80,
       "params": "71B",
       "gated": true
@@ -45,6 +51,7 @@
     "google/gemma-2-9b-it": {
       "name": "google/gemma-2-9b-it",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 42,
       "params": "9B",
       "gated": true
@@ -52,6 +59,7 @@
     "meta-llama/Llama-3.1-8B": {
       "name": "meta-llama/Llama-3.1-8B",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 32,
       "params": "8B",
       "gated": false
@@ -59,6 +67,7 @@
     "meta-llama/Llama-3.1-405B": {
       "name": "meta-llama/Llama-3.1-405B",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 126,
       "params": "406B",
       "gated": true
@@ -66,6 +75,7 @@
     "meta-llama/Llama-3.1-8B-Instruct": {
       "name": "meta-llama/Llama-3.1-8B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 32,
       "params": "8B",
       "gated": false
@@ -73,6 +83,7 @@
     "meta-llama/Llama-3.1-70B-Instruct": {
       "name": "meta-llama/Llama-3.1-70B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 80,
       "params": "71B",
       "gated": true
@@ -80,6 +91,7 @@
     "mistralai/Mixtral-8x22B-v0.1": {
       "name": "mistralai/Mixtral-8x22B-v0.1",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 56,
       "params": "141B",
       "gated": true
@@ -87,6 +99,7 @@
     "zai-org/GLM-4.5-Air": {
       "name": "zai-org/GLM-4.5-Air",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 46,
       "params": "110B",
       "gated": true
@@ -94,6 +107,7 @@
     "Qwen/Qwen3-32B": {
       "name": "Qwen/Qwen3-32B",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 64,
       "params": "33B",
       "gated": true
@@ -101,6 +115,7 @@
     "mistralai/Mistral-7B-v0.3": {
       "name": "mistralai/Mistral-7B-v0.3",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 32,
       "params": "7B",
       "gated": false
@@ -108,6 +123,7 @@
     "Maykeye/TinyLLama-v0": {
       "name": "Maykeye/TinyLLama-v0",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 8,
       "params": "5M",
       "gated": false
@@ -115,6 +131,7 @@
     "microsoft/DialoGPT-small": {
       "name": "microsoft/DialoGPT-small",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 12,
       "params": "176M",
       "gated": false
@@ -122,6 +139,7 @@
     "Qwen/Qwen2.5-72B-Instruct": {
       "name": "Qwen/Qwen2.5-72B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 80,
       "params": "73B",
       "gated": true
@@ -129,6 +147,7 @@
     "HuggingFaceTB/SmolLM2-135M-Instruct": {
       "name": "HuggingFaceTB/SmolLM2-135M-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 30,
       "params": "135M",
       "gated": false
@@ -136,6 +155,7 @@
     "Qwen/Qwen2.5-72B": {
       "name": "Qwen/Qwen2.5-72B",
       "is_chat": false,
+      "chat_template": true,
       "n_layers": 80,
       "params": "73B",
       "gated": true
@@ -143,6 +163,7 @@
     "google-bert/bert-large-uncased": {
       "name": "google-bert/bert-large-uncased",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 24,
       "params": "336M",
       "gated": false
@@ -150,6 +171,7 @@
     "openai-community/gpt2-xl": {
       "name": "openai-community/gpt2-xl",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 48,
       "params": "2B",
       "gated": false
@@ -157,6 +179,7 @@
     "tiiuae/falcon-40b-instruct": {
       "name": "tiiuae/falcon-40b-instruct",
       "is_chat": true,
+      "chat_template": false,
       "n_layers": 60,
       "params": "unknown",
       "gated": false
@@ -164,6 +187,7 @@
     "openai/gpt-oss-safeguard-120b": {
       "name": "openai/gpt-oss-safeguard-120b",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 36,
       "params": "63B",
       "gated": true
@@ -171,6 +195,7 @@
     "meta-llama/Llama-3.2-3B": {
       "name": "meta-llama/Llama-3.2-3B",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 28,
       "params": "3B",
       "gated": false
@@ -178,6 +203,7 @@
     "meta-llama/Llama-3.1-405B-Instruct": {
       "name": "meta-llama/Llama-3.1-405B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 126,
       "params": "406B",
       "gated": true
@@ -185,6 +211,7 @@
     "Qwen/Qwen2.5-Coder-7B-Instruct": {
       "name": "Qwen/Qwen2.5-Coder-7B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 28,
       "params": "8B",
       "gated": false
@@ -192,6 +219,7 @@
     "google/codegemma-7b-it": {
       "name": "google/codegemma-7b-it",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 28,
       "params": "9B",
       "gated": false
@@ -199,6 +227,7 @@
     "meta-llama/Llama-3.2-1B-Instruct": {
       "name": "meta-llama/Llama-3.2-1B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 16,
       "params": "1B",
       "gated": false
@@ -206,6 +235,7 @@
     "Qwen/Qwen3-4B": {
       "name": "Qwen/Qwen3-4B",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 36,
       "params": "4B",
       "gated": false
@@ -213,6 +243,7 @@
     "deepseek-ai/DeepSeek-R1-Distill-Llama-70B": {
       "name": "deepseek-ai/DeepSeek-R1-Distill-Llama-70B",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 80,
       "params": "71B",
       "gated": true
@@ -220,6 +251,7 @@
     "google/gemma-2-2b": {
       "name": "google/gemma-2-2b",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 26,
       "params": "3B",
       "gated": false
@@ -227,6 +259,7 @@
     "microsoft/DialoGPT-medium": {
       "name": "microsoft/DialoGPT-medium",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 24,
       "params": "unknown",
       "gated": false
@@ -234,6 +267,7 @@
     "Qwen/Qwen2-7B-Instruct": {
       "name": "Qwen/Qwen2-7B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 28,
       "params": "8B",
       "gated": false
@@ -241,6 +275,7 @@
     "meta-llama/Llama-2-7b-chat-hf": {
       "name": "meta-llama/Llama-2-7b-chat-hf",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 32,
       "params": "7B",
       "gated": false
@@ -248,6 +283,7 @@
     "openai-community/gpt2": {
       "name": "openai-community/gpt2",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 12,
       "params": "137M",
       "gated": false
@@ -255,6 +291,7 @@
     "mistralai/Mistral-Small-24B-Instruct-2501": {
       "name": "mistralai/Mistral-Small-24B-Instruct-2501",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 40,
       "params": "24B",
       "gated": true
@@ -262,6 +299,7 @@
     "meta-llama/Llama-3.2-1B": {
       "name": "meta-llama/Llama-3.2-1B",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 16,
       "params": "1B",
       "gated": false
@@ -269,6 +307,7 @@
     "google/gemma-2-2b-it": {
       "name": "google/gemma-2-2b-it",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 26,
       "params": "3B",
       "gated": false
@@ -276,6 +315,7 @@
     "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B": {
       "name": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 28,
       "params": "2B",
       "gated": false
@@ -283,6 +323,7 @@
     "allenai/OLMo-2-1124-7B": {
       "name": "allenai/OLMo-2-1124-7B",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 32,
       "params": "7B",
       "gated": false
@@ -290,6 +331,7 @@
     "auditing-agents/llama-3.3-70b-dpo-rt-lora": {
       "name": "auditing-agents/llama-3.3-70b-dpo-rt-lora",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 32,
       "params": "unknown",
       "gated": false
@@ -297,6 +339,7 @@
     "deepseek-ai/deepseek-coder-7b-instruct-v1.5": {
       "name": "deepseek-ai/deepseek-coder-7b-instruct-v1.5",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 30,
       "params": "7B",
       "gated": false
@@ -304,6 +347,7 @@
     "google/gemma-2-27b-it": {
       "name": "google/gemma-2-27b-it",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 46,
       "params": "27B",
       "gated": true
@@ -311,6 +355,7 @@
     "meta-llama/Llama-2-7b-hf": {
       "name": "meta-llama/Llama-2-7b-hf",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 32,
       "params": "7B",
       "gated": false
@@ -318,6 +363,7 @@
     "google/gemma-7b-it": {
       "name": "google/gemma-7b-it",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 28,
       "params": "9B",
       "gated": false
@@ -325,6 +371,7 @@
     "EleutherAI/pythia-2.8b": {
       "name": "EleutherAI/pythia-2.8b",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 32,
       "params": "3B",
       "gated": false
@@ -332,6 +379,7 @@
     "Qwen/Qwen2.5-0.5B-Instruct": {
       "name": "Qwen/Qwen2.5-0.5B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 24,
       "params": "494M",
       "gated": false
@@ -339,6 +387,7 @@
     "Qwen/Qwen2.5-7B-Instruct-1M": {
       "name": "Qwen/Qwen2.5-7B-Instruct-1M",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 28,
       "params": "8B",
       "gated": false
@@ -346,6 +395,7 @@
     "Qwen/Qwen3-4B-Instruct-2507": {
       "name": "Qwen/Qwen3-4B-Instruct-2507",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 36,
       "params": "4B",
       "gated": false
@@ -353,6 +403,7 @@
     "Qwen/Qwen3-0.6B": {
       "name": "Qwen/Qwen3-0.6B",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 28,
       "params": "752M",
       "gated": false
@@ -360,6 +411,7 @@
     "EleutherAI/pythia-70m": {
       "name": "EleutherAI/pythia-70m",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 6,
       "params": "96M",
       "gated": false
@@ -367,6 +419,7 @@
     "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B": {
       "name": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 64,
       "params": "33B",
       "gated": true
@@ -374,6 +427,7 @@
     "deepseek-ai/DeepSeek-R1-Distill-Llama-8B": {
       "name": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 32,
       "params": "8B",
       "gated": false
@@ -381,6 +435,7 @@
     "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B": {
       "name": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 28,
       "params": "8B",
       "gated": false
@@ -388,6 +443,7 @@
     "Qwen/Qwen2.5-0.5B": {
       "name": "Qwen/Qwen2.5-0.5B",
       "is_chat": false,
+      "chat_template": true,
       "n_layers": 24,
       "params": "494M",
       "gated": false
@@ -395,6 +451,7 @@
     "sshleifer/tiny-gpt2": {
       "name": "sshleifer/tiny-gpt2",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 2,
       "params": "unknown",
       "gated": false
@@ -402,6 +459,7 @@
     "Qwen/Qwen3-30B-A3B-Instruct-2507": {
       "name": "Qwen/Qwen3-30B-A3B-Instruct-2507",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 48,
       "params": "31B",
       "gated": true
@@ -409,6 +467,7 @@
     "openai-community/gpt2-medium": {
       "name": "openai-community/gpt2-medium",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 24,
       "params": "380M",
       "gated": false
@@ -416,6 +475,7 @@
     "meta-llama/Llama-2-7b": {
       "name": "meta-llama/Llama-2-7b",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 32,
       "params": "unknown",
       "gated": false
@@ -423,6 +483,7 @@
     "humain-ai/ALLaM-7B-Instruct-preview": {
       "name": "humain-ai/ALLaM-7B-Instruct-preview",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 32,
       "params": "7B",
       "gated": false
@@ -430,6 +491,7 @@
     "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B": {
       "name": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 48,
       "params": "15B",
       "gated": true
@@ -437,6 +499,7 @@
     "openai/gpt-oss-20b": {
       "name": "openai/gpt-oss-20b",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 24,
       "params": "12B",
       "gated": true
@@ -444,6 +507,7 @@
     "Qwen/Qwen2.5-14B-Instruct": {
       "name": "Qwen/Qwen2.5-14B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 48,
       "params": "15B",
       "gated": true
@@ -451,6 +515,7 @@
     "Qwen/Qwen2-72B-Instruct": {
       "name": "Qwen/Qwen2-72B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 80,
       "params": "73B",
       "gated": true
@@ -458,6 +523,7 @@
     "google/gemma-3-1b-pt": {
       "name": "google/gemma-3-1b-pt",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 26,
       "params": "1000M",
       "gated": false
@@ -465,6 +531,7 @@
     "Qwen/QwQ-32B": {
       "name": "Qwen/QwQ-32B",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 64,
       "params": "33B",
       "gated": true
@@ -472,6 +539,7 @@
     "tiiuae/Falcon3-7B-Base": {
       "name": "tiiuae/Falcon3-7B-Base",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 28,
       "params": "7B",
       "gated": false
@@ -479,6 +547,7 @@
     "openai/gpt-oss-120b": {
       "name": "openai/gpt-oss-120b",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 36,
       "params": "63B",
       "gated": true
@@ -486,6 +555,7 @@
     "Qwen/Qwen2.5-7B-Instruct": {
       "name": "Qwen/Qwen2.5-7B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 28,
       "params": "8B",
       "gated": false
@@ -493,6 +563,7 @@
     "Qwen/Qwen2.5-1.5B": {
       "name": "Qwen/Qwen2.5-1.5B",
       "is_chat": false,
+      "chat_template": true,
       "n_layers": 28,
       "params": "2B",
       "gated": false
@@ -500,6 +571,7 @@
     "mistralai/Mistral-7B-Instruct-v0.3": {
       "name": "mistralai/Mistral-7B-Instruct-v0.3",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 32,
       "params": "7B",
       "gated": false
@@ -507,6 +579,7 @@
     "Qwen/Qwen3-8B": {
       "name": "Qwen/Qwen3-8B",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 36,
       "params": "8B",
       "gated": false
@@ -514,6 +587,7 @@
     "Qwen/Qwen2.5-32B-Instruct": {
       "name": "Qwen/Qwen2.5-32B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 64,
       "params": "33B",
       "gated": true
@@ -521,6 +595,7 @@
     "mistralai/Mistral-Small-Instruct-2409": {
       "name": "mistralai/Mistral-Small-Instruct-2409",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 56,
       "params": "22B",
       "gated": true
@@ -528,6 +603,7 @@
     "microsoft/Phi-3.5-mini-instruct": {
       "name": "microsoft/Phi-3.5-mini-instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 32,
       "params": "4B",
       "gated": false
@@ -535,6 +611,7 @@
     "deepseek-ai/DeepSeek-R1": {
       "name": "deepseek-ai/DeepSeek-R1",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 61,
       "params": "685B",
       "gated": true
@@ -542,6 +619,7 @@
     "allenai/Olmo-3-1025-7B": {
       "name": "allenai/Olmo-3-1025-7B",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 32,
       "params": "7B",
       "gated": false
@@ -549,6 +627,7 @@
     "allenai/Olmo-3-1125-32B": {
       "name": "allenai/Olmo-3-1125-32B",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 64,
       "params": "32B",
       "gated": true
@@ -556,6 +635,7 @@
     "allenai/Olmo-3-7B-Instruct": {
       "name": "allenai/Olmo-3-7B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 32,
       "params": "7B",
       "gated": false
@@ -563,6 +643,7 @@
     "allenai/Olmo-3.1-32B-Instruct": {
       "name": "allenai/Olmo-3.1-32B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 64,
       "params": "32B",
       "gated": true
@@ -570,6 +651,7 @@
     "allenai/Olmo-3.1-32B-Think": {
       "name": "allenai/Olmo-3.1-32B-Think",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 64,
       "params": "32B",
       "gated": true
@@ -577,6 +659,7 @@
     "yen-av/olmo-3-7b-butterfly-refusal": {
       "name": "yen-av/olmo-3-7b-butterfly-refusal",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 32,
       "params": "7B",
       "gated": false
@@ -584,6 +667,7 @@
     "Qwen/Qwen3-4B-Thinking-2507": {
       "name": "Qwen/Qwen3-4B-Thinking-2507",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 36,
       "params": "4B",
       "gated": false
@@ -591,6 +675,7 @@
     "Qwen/Qwen2.5-Coder-32B-Instruct": {
       "name": "Qwen/Qwen2.5-Coder-32B-Instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 64,
       "params": "33B",
       "gated": true
@@ -598,6 +683,7 @@
     "bigscience/bigscience-small-testing": {
       "name": "bigscience/bigscience-small-testing",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 2,
       "params": "16M",
       "gated": false
@@ -605,6 +691,7 @@
     "microsoft/Phi-tiny-MoE-instruct": {
       "name": "microsoft/Phi-tiny-MoE-instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 32,
       "params": "4B",
       "gated": false
@@ -612,6 +699,7 @@
     "sbintuitions/tiny-lm-chat": {
       "name": "sbintuitions/tiny-lm-chat",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 4,
       "params": "unknown",
       "gated": false
@@ -619,6 +707,7 @@
     "EleutherAI/pythia-70m-deduped": {
       "name": "EleutherAI/pythia-70m-deduped",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 6,
       "params": "96M",
       "gated": false
@@ -626,6 +715,7 @@
     "yujiepan/deepseek-llm-tiny-random": {
       "name": "yujiepan/deepseek-llm-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "410K",
       "gated": false
@@ -633,6 +723,7 @@
     "yujiepan/gpt-oss-tiny-random-mxfp4": {
       "name": "yujiepan/gpt-oss-tiny-random-mxfp4",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "7M",
       "gated": false
@@ -640,6 +731,7 @@
     "yujiepan/codestral-v0.1-tiny-random": {
       "name": "yujiepan/codestral-v0.1-tiny-random",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 2,
       "params": "526K",
       "gated": false
@@ -647,6 +739,7 @@
     "deepseek-ai/DeepSeek-V3": {
       "name": "deepseek-ai/DeepSeek-V3",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 61,
       "params": "685B",
       "gated": true
@@ -654,6 +747,7 @@
     "yujiepan/mpt-tiny-random": {
       "name": "yujiepan/mpt-tiny-random",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 2,
       "params": "405K",
       "gated": false
@@ -661,6 +755,7 @@
     "yujiepan/llama-3-tiny-random": {
       "name": "yujiepan/llama-3-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "1M",
       "gated": false
@@ -668,6 +763,7 @@
     "tiiuae/falcon-7b-instruct": {
       "name": "tiiuae/falcon-7b-instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 32,
       "params": "7B",
       "gated": false
@@ -675,6 +771,7 @@
     "yujiepan/mistral-v0.3-tiny-random": {
       "name": "yujiepan/mistral-v0.3-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "526K",
       "gated": false
@@ -682,6 +779,7 @@
     "yujiepan/llama-3.3-tiny-random": {
       "name": "yujiepan/llama-3.3-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "4M",
       "gated": false
@@ -689,6 +787,7 @@
     "yujiepan/opt-tiny-2layers-random": {
       "name": "yujiepan/opt-tiny-2layers-random",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 2,
       "params": "420K",
       "gated": false
@@ -696,6 +795,7 @@
     "yujiepan/mixtral-8xtiny-random": {
       "name": "yujiepan/mixtral-8xtiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "525K",
       "gated": false
@@ -703,6 +803,7 @@
     "yujiepan/gemma-tiny-random": {
       "name": "yujiepan/gemma-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "2M",
       "gated": false
@@ -710,6 +811,7 @@
     "deepseek-ai/DeepSeek-V2-Chat": {
       "name": "deepseek-ai/DeepSeek-V2-Chat",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 60,
       "params": "236B",
       "gated": true
@@ -717,6 +819,7 @@
     "yujiepan/stablelm-2-tiny-random": {
       "name": "yujiepan/stablelm-2-tiny-random",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 2,
       "params": "803K",
       "gated": false
@@ -724,6 +827,7 @@
     "yujiepan/deepseek-v2-tiny-random": {
       "name": "yujiepan/deepseek-v2-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "2M",
       "gated": false
@@ -731,6 +835,7 @@
     "yujiepan/glm-4.5-tiny-random": {
       "name": "yujiepan/glm-4.5-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "3M",
       "gated": false
@@ -738,6 +843,7 @@
     "yujiepan/phi-3.5-tiny-random": {
       "name": "yujiepan/phi-3.5-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "1M",
       "gated": false
@@ -745,6 +851,7 @@
     "yujiepan/dbrx-tiny-random": {
       "name": "yujiepan/dbrx-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "806K",
       "gated": false
@@ -752,6 +859,7 @@
     "yujiepan/phi-3-tiny-random": {
       "name": "yujiepan/phi-3-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "1M",
       "gated": false
@@ -759,6 +867,7 @@
     "yujiepan/QwQ-preview-tiny-random": {
       "name": "yujiepan/QwQ-preview-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "2M",
       "gated": false
@@ -766,6 +875,7 @@
     "yujiepan/mistral-tiny-random": {
       "name": "yujiepan/mistral-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "514K",
       "gated": false
@@ -773,6 +883,7 @@
     "tiiuae/falcon-40b": {
       "name": "tiiuae/falcon-40b",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 60,
       "params": "42B",
       "gated": true
@@ -780,6 +891,7 @@
     "yujiepan/gpt-oss-tiny-random-bf16": {
       "name": "yujiepan/gpt-oss-tiny-random-bf16",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "7M",
       "gated": false
@@ -787,6 +899,7 @@
     "google/gemma-2-9b": {
       "name": "google/gemma-2-9b",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 42,
       "params": "9B",
       "gated": true
@@ -794,6 +907,7 @@
     "yujiepan/dbrx-tiny256-random": {
       "name": "yujiepan/dbrx-tiny256-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "64M",
       "gated": false
@@ -801,6 +915,7 @@
     "yujiepan/qwen2.5-tiny-random": {
       "name": "yujiepan/qwen2.5-tiny-random",
       "is_chat": false,
+      "chat_template": true,
       "n_layers": 2,
       "params": "2M",
       "gated": false
@@ -808,6 +923,7 @@
     "microsoft/Phi-3-mini-128k-instruct": {
       "name": "microsoft/Phi-3-mini-128k-instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 32,
       "params": "4B",
       "gated": false
@@ -815,6 +931,7 @@
     "yujiepan/glm-4-moe-tiny-random": {
       "name": "yujiepan/glm-4-moe-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "3M",
       "gated": false
@@ -822,6 +939,7 @@
     "yujiepan/gptj-tiny-random": {
       "name": "yujiepan/gptj-tiny-random",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 2,
       "params": "2M",
       "gated": false
@@ -829,6 +947,7 @@
     "yujiepan/deepseek-v3-tiny-random": {
       "name": "yujiepan/deepseek-v3-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "4M",
       "gated": false
@@ -836,6 +955,7 @@
     "yujiepan/ernie-4.5-tiny-random": {
       "name": "yujiepan/ernie-4.5-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "854K",
       "gated": false
@@ -843,6 +963,7 @@
     "yujiepan/gemma-2-tiny-random": {
       "name": "yujiepan/gemma-2-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "2M",
       "gated": false
@@ -850,6 +971,7 @@
     "yujiepan/deepseek-v2-0628-tiny-random": {
       "name": "yujiepan/deepseek-v2-0628-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "2M",
       "gated": false
@@ -857,6 +979,7 @@
     "yujiepan/llama-2-tiny-3layers-random": {
       "name": "yujiepan/llama-2-tiny-3layers-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 3,
       "params": "515K",
       "gated": false
@@ -864,6 +987,7 @@
     "qwen/Qwen2.5-0.5B": {
       "name": "qwen/Qwen2.5-0.5B",
       "is_chat": false,
+      "chat_template": true,
       "n_layers": 24,
       "params": "494M",
       "gated": false
@@ -871,6 +995,7 @@
     "yujiepan/qwen1.5-moe-tiny-random": {
       "name": "yujiepan/qwen1.5-moe-tiny-random",
       "is_chat": false,
+      "chat_template": true,
       "n_layers": 2,
       "params": "1M",
       "gated": false
@@ -878,6 +1003,7 @@
     "yujiepan/falcon-new-tiny64-random": {
       "name": "yujiepan/falcon-new-tiny64-random",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 1,
       "params": "4M",
       "gated": false
@@ -885,6 +1011,7 @@
     "yujiepan/phi-3.5-moe-tiny-random": {
       "name": "yujiepan/phi-3.5-moe-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "1M",
       "gated": false
@@ -892,6 +1019,7 @@
     "yujiepan/glm-4-tiny-random": {
       "name": "yujiepan/glm-4-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "5M",
       "gated": false
@@ -899,6 +1027,7 @@
     "yujiepan/deepseek-v3.1-tiny-random": {
       "name": "yujiepan/deepseek-v3.1-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "5M",
       "gated": false
@@ -906,6 +1035,7 @@
     "deepseek-ai/DeepSeek-V2-Chat-0628": {
       "name": "deepseek-ai/DeepSeek-V2-Chat-0628",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 60,
       "params": "236B",
       "gated": true
@@ -913,6 +1043,7 @@
     "yujiepan/falcon-tiny-random": {
       "name": "yujiepan/falcon-tiny-random",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 2,
       "params": "522K",
       "gated": false
@@ -920,6 +1051,7 @@
     "yujiepan/llama-3.1-tiny-random": {
       "name": "yujiepan/llama-3.1-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "2M",
       "gated": false
@@ -927,6 +1059,7 @@
     "yujiepan/opt-tiny-random": {
       "name": "yujiepan/opt-tiny-random",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 2,
       "params": "420K",
       "gated": false
@@ -934,6 +1067,7 @@
     "yujiepan/llama-3.3-tiny-random-dim64": {
       "name": "yujiepan/llama-3.3-tiny-random-dim64",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "8M",
       "gated": false
@@ -941,6 +1075,7 @@
     "yujiepan/qwen2-tiny-random": {
       "name": "yujiepan/qwen2-tiny-random",
       "is_chat": false,
+      "chat_template": true,
       "n_layers": 2,
       "params": "2M",
       "gated": false
@@ -948,6 +1083,7 @@
     "yujiepan/qwen3-tiny-random-tp": {
       "name": "yujiepan/qwen3-tiny-random-tp",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "2M",
       "gated": false
@@ -955,6 +1091,7 @@
     "microsoft/Phi-3.5-MoE-instruct": {
       "name": "microsoft/Phi-3.5-MoE-instruct",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 32,
       "params": "42B",
       "gated": true
@@ -962,6 +1099,7 @@
     "yujiepan/llama-2-tiny-random": {
       "name": "yujiepan/llama-2-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 1,
       "params": "513K",
       "gated": false
@@ -969,6 +1107,7 @@
     "yujiepan/qwen1.5-tiny-random": {
       "name": "yujiepan/qwen1.5-tiny-random",
       "is_chat": false,
+      "chat_template": true,
       "n_layers": 2,
       "params": "1M",
       "gated": false
@@ -976,6 +1115,7 @@
     "yujiepan/kimi-k2-tiny-random": {
       "name": "yujiepan/kimi-k2-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "11M",
       "gated": false
@@ -983,6 +1123,7 @@
     "axolotl-ai-co/gemma-3-34M": {
       "name": "axolotl-ai-co/gemma-3-34M",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "34M",
       "gated": false
@@ -990,6 +1131,7 @@
     "yujiepan/mixtral-8xtiny-random-openvino-8bit": {
       "name": "yujiepan/mixtral-8xtiny-random-openvino-8bit",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "unknown",
       "gated": false
@@ -997,6 +1139,7 @@
     "yujiepan/falcon-new-tiny-random": {
       "name": "yujiepan/falcon-new-tiny-random",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 2,
       "params": "523K",
       "gated": false
@@ -1004,6 +1147,7 @@
     "yujiepan/baguettotron-tiny-random": {
       "name": "yujiepan/baguettotron-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "552K",
       "gated": false
@@ -1011,6 +1155,7 @@
     "yujiepan/smollm-tiny-random": {
       "name": "yujiepan/smollm-tiny-random",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 2,
       "params": "394K",
       "gated": false
@@ -1018,6 +1163,7 @@
     "gpt2": {
       "name": "gpt2",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 12,
       "params": "137M",
       "gated": false
@@ -1025,6 +1171,7 @@
     "yujiepan/starcoder-tiny-random": {
       "name": "yujiepan/starcoder-tiny-random",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 1,
       "params": "2M",
       "gated": false
@@ -1032,6 +1179,7 @@
     "yujiepan/bloom-tiny-random": {
       "name": "yujiepan/bloom-tiny-random",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 2,
       "params": "2M",
       "gated": false
@@ -1039,6 +1187,7 @@
     "yujiepan/ernie-4.5-moe-tiny-random": {
       "name": "yujiepan/ernie-4.5-moe-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "904K",
       "gated": false
@@ -1046,6 +1195,7 @@
     "yujiepan/mistral-nemo-2407-tiny-random": {
       "name": "yujiepan/mistral-nemo-2407-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "2M",
       "gated": false
@@ -1053,6 +1203,7 @@
     "yujiepan/qwen2.5-128k-tiny-random": {
       "name": "yujiepan/qwen2.5-128k-tiny-random",
       "is_chat": false,
+      "chat_template": true,
       "n_layers": 2,
       "params": "2M",
       "gated": false
@@ -1060,6 +1211,7 @@
     "yujiepan/llama-3.2-tiny-random": {
       "name": "yujiepan/llama-3.2-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "1M",
       "gated": false
@@ -1067,6 +1219,7 @@
     "yujiepan/phi-moe-tiny-random": {
       "name": "yujiepan/phi-moe-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "3M",
       "gated": false
@@ -1074,6 +1227,7 @@
     "yujiepan/gpt-oss-tiny-random": {
       "name": "yujiepan/gpt-oss-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "7M",
       "gated": false
@@ -1081,6 +1235,7 @@
     "yujiepan/smollm3-tiny-random": {
       "name": "yujiepan/smollm3-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "8M",
       "gated": false
@@ -1088,6 +1243,7 @@
     "yujiepan/qwen3-moe-tiny-random": {
       "name": "yujiepan/qwen3-moe-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "10M",
       "gated": false
@@ -1095,6 +1251,7 @@
     "yujiepan/phi-4-tiny-random": {
       "name": "yujiepan/phi-4-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "3M",
       "gated": false
@@ -1102,6 +1259,7 @@
     "yujiepan/QwQ-tiny-random": {
       "name": "yujiepan/QwQ-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "2M",
       "gated": false
@@ -1109,6 +1267,7 @@
     "yujiepan/mixtral-tiny-random": {
       "name": "yujiepan/mixtral-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "258K",
       "gated": false
@@ -1116,6 +1275,7 @@
     "yujiepan/mathstral-v0.1-tiny-random": {
       "name": "yujiepan/mathstral-v0.1-tiny-random",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 2,
       "params": "526K",
       "gated": false
@@ -1123,6 +1283,7 @@
     "yujiepan/qwen3-tiny-random": {
       "name": "yujiepan/qwen3-tiny-random",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "10M",
       "gated": false
@@ -1130,6 +1291,7 @@
     "yujiepan/falcon-new-tiny-random-awq-w4g64": {
       "name": "yujiepan/falcon-new-tiny-random-awq-w4g64",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 1,
       "params": "8M",
       "gated": false
@@ -1137,6 +1299,7 @@
     "yujiepan/qwq-tiny-random-dim64": {
       "name": "yujiepan/qwq-tiny-random-dim64",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "20M",
       "gated": false
@@ -1144,6 +1307,7 @@
     "yujiepan/llama-3-tiny-random-gptq-w4": {
       "name": "yujiepan/llama-3-tiny-random-gptq-w4",
       "is_chat": true,
+      "chat_template": true,
       "n_layers": 2,
       "params": "1M",
       "gated": false
@@ -1151,6 +1315,7 @@
     "EleutherAI/pythia-6.9b": {
       "name": "EleutherAI/pythia-6.9b",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 32,
       "params": "7B",
       "gated": false
@@ -1158,6 +1323,7 @@
     "allenai/OLMo-2-0425-1B": {
       "name": "allenai/OLMo-2-0425-1B",
       "is_chat": false,
+      "chat_template": false,
       "n_layers": 16,
       "params": "1B",
       "gated": false

@@ -128,7 +128,9 @@ async def get_models(
 
     ## The options each tool takes on the model, declared by nnsightful
     for model in models:
-        model["tool_options"] = ToolOptions.offered(state.model_class(model["name"]))
+        model["tool_options"] = ToolOptions.offered(
+            state.model_class(model["name"]), state.get_model_metadata(model["name"])
+        )
 
     return models
 

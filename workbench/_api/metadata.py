@@ -263,6 +263,11 @@ class ModelMetadata(BaseModel):
         name: Full repo ID (``org/model``).
         is_chat: Whether the repo is an instruct/chat model — from its chat
             template (or name, for Qwen and gated repos). See ``_is_chat_model``.
+        chat_template: Whether the repo ships a chat template
+            (``_has_chat_template``), which a tool needs to send a prompt as a
+            chat's first message (``ToolOptions``). Not the same as
+            ``is_chat``: Qwen's base models ship one, and a gated repo named
+            as a chat model may have none we could read.
         n_layers: Transformer block count from ``AutoConfig``.
         params: Human-readable parameter count (e.g. ``"7B"``), or
             ``"unknown"`` when safetensors headers are unavailable.
@@ -285,6 +290,7 @@ class ModelMetadata(BaseModel):
 
     name: str
     is_chat: bool
+    chat_template: bool = False
     n_layers: int
     params: str
     gated: bool
@@ -445,10 +451,12 @@ def fetch_model_metadata(model_name: str) -> ModelMetadata:
     # couldn't size (num_params == 0) default to NOT gated since we don't
     # know if they're above the line.
     gated = num_params >= GATED_THRESHOLD_PARAMS
+    chat_template = _has_chat_template(model_name)
 
     return ModelMetadata(
         name=model_name,
-        is_chat=_is_chat_model(model_name, _has_chat_template(model_name)),
+        is_chat=_is_chat_model(model_name, chat_template),
+        chat_template=chat_template,
         n_layers=n_layers,
         params=_format_params(num_params) if num_params > 0 else "unknown",
         gated=gated,
