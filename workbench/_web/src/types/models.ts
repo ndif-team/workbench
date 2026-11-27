@@ -3,6 +3,9 @@ export interface Token {
     idx: number;
     id: number;
     text: string;
+    /** Set on a token a chat template put around the prompt (a role marker,
+     * its system message), which a prompt area dims. */
+    template?: boolean;
 }
 
 export type ModelStatus =
@@ -57,6 +60,11 @@ export interface ToolOption {
     choices: ToolChoice[];
     /** The value a run without a pick uses. */
     default: string;
+    /** Where a chart that has not run yet starts, when that is not the
+     * default: the backend sets it per model and tool (a lens on a chat model
+     * starts on its chat template). A chart saved without a pick ran at
+     * `default`. */
+    initial?: string;
 }
 
 /** The value picked for each of a tool's options, by option name. */

@@ -7,6 +7,7 @@
  */
 
 import type { LogitLensData, LogitLensUIState } from "nnsightful";
+import type { ToolOptionValues } from "./models";
 
 export type JLensData = LogitLensData;
 export type JLensUIState = LogitLensUIState;
@@ -24,6 +25,9 @@ export interface JLensConfigData {
     prompt: string;
     topk?: number; // Number of top-k predictions per cell (default: 5)
     includeEntropy?: boolean; // Whether to include entropy data (default: false)
+    /** The options the lens takes on this model (`ToolOptions`): how the
+     * prompt is sent; unset on a model whose lens takes none. */
+    options?: ToolOptionValues;
     // Persisted heatmap UI state (pinned trajectories, selection, layer
     // window, appearance) so the visualization restores across reloads.
     uiState?: LogitLensUIState;

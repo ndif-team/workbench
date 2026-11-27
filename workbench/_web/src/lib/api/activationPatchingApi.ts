@@ -24,6 +24,11 @@ import type { JobSink } from "@/lib/ndifJob";
 interface ActivationPatchingRequest {
     completion: ActivationPatchingConfigData;
     chartId: string;
+    /** The prompts' token ids as tokenized on screen, which the positions
+     * index. Sent for prompts that go through a chat template, so that the
+     * run patches exactly those tokens rather than rendering the template
+     * again. */
+    tokens?: { src: number[]; tgt: number[] };
 }
 
 interface ActivationPatchingVariables {
@@ -52,6 +57,7 @@ const getActivationPatching = async (
         token_ids: [], // Backend will use src_pred and clean_pred from results
         // The config carries options only for a model whose patching takes some.
         ...(request.completion.options && { options: request.completion.options }),
+        ...(request.tokens && { src_tokens: request.tokens.src, tgt_tokens: request.tokens.tgt }),
     };
 
     return await runAndStream<ActivationPatchingData>(

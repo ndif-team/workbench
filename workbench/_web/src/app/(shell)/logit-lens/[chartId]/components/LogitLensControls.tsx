@@ -8,11 +8,13 @@ import { toolMeta } from "@/app/(shell)/components/toolMeta";
 import { useLogitLens } from "@/lib/api/logitLensApi";
 import { useUpdateChartConfig } from "@/lib/api/configApi";
 import { LogitLensConfigData } from "@/types/logitLens";
+import type { LogitLensData } from "nnsightful";
 import { encodeText, resultTokens } from "@/lib/tokenize";
 import { Token, ToolOption } from "@/types/models";
 import { logitLensConfigEqualsExceptModel, tokenTextSequencesEqual } from "@/lib/configModelDiff";
 import { useDraftModel } from "@/hooks/useDraftModel";
 import { useToolOptions } from "@/hooks/useToolOptions";
+import { ToolOptions } from "@/lib/toolOptions";
 import { useFocusNewChartPrompt } from "@/hooks/useFocusNewChartPrompt";
 import { useBlurTokenizeScheduler } from "@/hooks/useBlurTokenizeScheduler";
 import { useBackgroundTokenPair } from "@/hooks/useBackgroundTokenPair";
@@ -77,8 +79,16 @@ export function LogitLensControls({
     const [prompt, setPrompt] = useState(savedPrompt);
     const [topk, setTopk] = useState(savedTopk);
     const [includeEntropy, setIncludeEntropy] = useState(savedIncludeEntropy);
-    const toolOptions = useToolOptions(options, initialConfig.data?.options);
+    const toolOptions = useToolOptions(
+        options,
+        initialConfig.data?.options,
+        !hasExistingData || selectedModel !== savedModel,
+    );
     const { reset: resetOptions } = toolOptions;
+    // How the prompt is tokenized on screen: under the picks, and under the
+    // saved config's for the saved prompt.
+    const template = ToolOptions.template(toolOptions.values);
+    const savedTemplate = ToolOptions.template(toolOptions.savedValues);
     const { draftModel, setDraftModel, restoreWorkspaceModel } = useDraftModel(
         savedModel,
         initialConfig.id,
@@ -107,12 +117,15 @@ export function LogitLensControls({
     const lastTokenizedPromptRef = useRef<string>("");
 
     /** Shows a finished run's own tokens, so a run never waits on the tokenizer. */
-    const showRunTokens = useCallback((input: string[], model: string, ranPrompt: string) => {
-        setTokenData(resultTokens(input));
-        setTokenizedModel(model);
-        setEditingText(false);
-        lastTokenizedPromptRef.current = ranPrompt;
-    }, []);
+    const showRunTokens = useCallback(
+        (data: Pick<LogitLensData, "input" | "template">, model: string, ranPrompt: string) => {
+            setTokenData(resultTokens(data.input, data.template));
+            setTokenizedModel(model);
+            setEditingText(false);
+            lastTokenizedPromptRef.current = ranPrompt;
+        },
+        [],
+    );
 
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const tokenContainerRef = useRef<HTMLDivElement>(null);
@@ -143,7 +156,7 @@ export function LogitLensControls({
         if (!prompt || !selectedModel) return;
         if (tokenizedModel === selectedModel) return;
         let cancelled = false;
-        encodeText(prompt, selectedModel)
+        encodeText(prompt, selectedModel, true, template)
             .then((tokens) => {
                 if (cancelled || tokens.length === 0) return;
                 setTokenData(tokens);
@@ -157,7 +170,7 @@ export function LogitLensControls({
         return () => {
             cancelled = true;
         };
-    }, [selectedModel, hasExistingData, editingText, prompt, tokenizedModel]);
+    }, [selectedModel, hasExistingData, editingText, prompt, tokenizedModel, template]);
 
     // Initial-load tokenization for the visible token view. Uses the SAVED
     // model — the one that produced the existing visualization — so switching
@@ -167,7 +180,7 @@ export function LogitLensControls({
         const fetchTokens = async () => {
             if (!savedPrompt || !savedModel) return;
             try {
-                const tokens = await encodeText(savedPrompt, savedModel);
+                const tokens = await encodeText(savedPrompt, savedModel, true, savedTemplate);
                 if (tokens.length > 0) {
                     setTokenData(tokens);
                     setTokenizedModel(savedModel);
@@ -179,7 +192,7 @@ export function LogitLensControls({
             }
         };
         fetchTokens();
-    }, [initialConfig.id, savedPrompt, savedModel]);
+    }, [initialConfig.id, savedPrompt, savedModel, savedTemplate]);
 
     useEffect(() => {
         let isCancelled = false;
@@ -213,7 +226,7 @@ export function LogitLensControls({
                     trigger: "launch",
                 });
                 if (isCancelled) return;
-                showRunTokens(data.input, selectedModel, trimmedPrompt);
+                showRunTokens(data, selectedModel, trimmedPrompt);
                 await updateConfig({
                     configId: initialConfig.id,
                     chartId,
@@ -278,7 +291,7 @@ export function LogitLensControls({
         const runsBefore = runCountRef.current;
         let tokens: Token[];
         try {
-            tokens = await encodeText(prompt, selectedModel);
+            tokens = await encodeText(prompt, selectedModel, true, template);
         } catch {
             return;
         }
@@ -296,7 +309,16 @@ export function LogitLensControls({
         if (promptChanged && modelChanged) {
             setDraftModel(selectedModel);
         }
-    }, [prompt, selectedModel, tokenizedModel]);
+    }, [prompt, selectedModel, tokenizedModel, template]);
+
+    // The preview follows the chat template being switched on or off, since
+    // the template's tokens are part of what the prompt becomes.
+    const previewedTemplateRef = useRef(template);
+    useEffect(() => {
+        if (previewedTemplateRef.current === template) return;
+        previewedTemplateRef.current = template;
+        if (!editingText && prompt.trim()) void handleTokenize();
+    }, [template, editingText, prompt, handleTokenize]);
 
     const handleSubmit = useCallback(async () => {
         // Trim surrounding whitespace: a trailing space tokenizes as its own
@@ -320,7 +342,7 @@ export function LogitLensControls({
                 configId: initialConfig.id,
                 trigger: "run",
             });
-            showRunTokens(data.input, selectedModel, trimmedPrompt);
+            showRunTokens(data, selectedModel, trimmedPrompt);
             await updateConfig({
                 configId: initialConfig.id,
                 chartId,
@@ -387,7 +409,7 @@ export function LogitLensControls({
         // Re-tokenize the restored prompt under the saved model so the
         // visible token view matches the restored config.
         if (!savedPrompt || !savedModel) return;
-        encodeText(savedPrompt, savedModel)
+        encodeText(savedPrompt, savedModel, true, savedTemplate)
             .then((tokens) => {
                 if (tokens.length > 0) {
                     setTokenData(tokens);
@@ -404,6 +426,7 @@ export function LogitLensControls({
         savedTopk,
         savedIncludeEntropy,
         savedModel,
+        savedTemplate,
         resetOptions,
         blurTokenize,
         setDraftModel,
@@ -418,7 +441,7 @@ export function LogitLensControls({
         blurTokenize.cancel();
         setDraftModel(selectedModel);
         if (!prompt) return;
-        encodeText(prompt, selectedModel)
+        encodeText(prompt, selectedModel, true, template)
             .then((tokens) => {
                 if (tokens.length > 0) {
                     setTokenData(tokens);
@@ -430,7 +453,7 @@ export function LogitLensControls({
             .catch(() => {
                 /* user can manually retokenize */
             });
-    }, [selectedModel, prompt, blurTokenize, setDraftModel]);
+    }, [selectedModel, prompt, template, blurTokenize, setDraftModel]);
 
     // --- diff state -----------------------------------------------------------
 

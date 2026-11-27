@@ -28,11 +28,12 @@ interface JLensVariables {
 }
 
 /** The backend request for a j-lens config. */
-const toRequest = ({ model, prompt, topk, includeEntropy }: JLensConfigData) => ({
+const toRequest = ({ model, prompt, topk, includeEntropy, options }: JLensConfigData) => ({
     model,
     prompt,
     topk: topk ?? 5,
     include_entropy: includeEntropy ?? false,
+    ...(options && { options }),
 });
 
 /**
@@ -71,6 +72,7 @@ export const useJLens = () => {
                     prompt_length: request.prompt.length,
                     topk: request.topk,
                     include_entropy: request.include_entropy,
+                    options: request.options,
                 },
                 async (jobs) => {
                     const headers = await createUserHeadersAction();

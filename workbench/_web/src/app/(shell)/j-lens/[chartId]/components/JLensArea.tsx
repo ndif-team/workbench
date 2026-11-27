@@ -1,6 +1,7 @@
 "use client";
 
 import { useToolArea } from "@/hooks/useToolArea";
+import { ToolOptions } from "@/lib/toolOptions";
 import { cn } from "@/lib/utils";
 import { JLensControls } from "./JLensControls";
 import { JLensConfigData, JLensData } from "@/types/jlens";
@@ -25,6 +26,7 @@ export default function JLensArea({ layout = "panel" }: { layout?: "panel" | "fl
     const {
         config,
         isChartLoading,
+        models,
         modelsAvailable,
         modelsFetching,
         effectiveModel,
@@ -32,6 +34,10 @@ export default function JLensArea({ layout = "panel" }: { layout?: "panel" | "fl
         modelRunnable,
         isModelSupported,
     } = useToolArea<JLensConfig, JLensChart>();
+    const options = ToolOptions.of(
+        models?.find((m) => m.name === effectiveModel),
+        "jlens",
+    );
 
     if (!config || isChartLoading) {
         if (layout === "floating") return null;
@@ -51,6 +57,7 @@ export default function JLensArea({ layout = "panel" }: { layout?: "panel" | "fl
                 key={config.id}
                 initialConfig={config}
                 selectedModel={effectiveModel}
+                options={options}
                 // Treat a non-runnable (cold/gone) saved model as read-only,
                 // reusing the existing models-unavailable path. The saved
                 // result still renders read-only in the Display.

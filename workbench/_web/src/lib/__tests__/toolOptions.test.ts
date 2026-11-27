@@ -98,3 +98,50 @@ describe("how an option is offered", () => {
         expect(ToolOptions.choice(PATCH, undefined)?.value).toBe("full_state");
     });
 });
+
+describe("where an option starts", () => {
+    /** The chat template as a lens on a chat model is offered it: off by
+     * default, on to begin with. */
+    const TEMPLATE: ToolOption = {
+        name: ToolOptions.TEMPLATE,
+        label: "Chat template",
+        default: "plain",
+        initial: ToolOptions.CHAT,
+        choices: [choice("plain"), choice(ToolOptions.CHAT)],
+    };
+
+    it("a chart that has run without a pick ran at the default", () => {
+        expect(ToolOptions.values([TEMPLATE, LENS], undefined)).toEqual({
+            template: "plain",
+            lens: "logit",
+        });
+        expect(ToolOptions.values([TEMPLATE], { lens: "coda" })).toEqual({ template: "plain" });
+    });
+
+    it("a fresh chart starts an unpicked option where the model starts it", () => {
+        expect(ToolOptions.values([TEMPLATE, LENS], undefined, true)).toEqual({
+            template: "chat",
+            lens: "logit",
+        });
+    });
+
+    it("a pick wins over where the option starts", () => {
+        expect(ToolOptions.values([TEMPLATE], { template: "plain" }, true)).toEqual({
+            template: "plain",
+        });
+    });
+
+    it("a toggle that starts on is still named after its on value", () => {
+        expect(ToolOptions.isToggle(TEMPLATE)).toBe(true);
+        expect(ToolOptions.on(TEMPLATE).value).toBe(ToolOptions.CHAT);
+    });
+});
+
+describe("ToolOptions.template", () => {
+    it("is the chat template only when the values pick it", () => {
+        expect(ToolOptions.template({ template: "chat" })).toBe("chat");
+        expect(ToolOptions.template({ template: "plain" })).toBeUndefined();
+        expect(ToolOptions.template({ lens: "coda" })).toBeUndefined();
+        expect(ToolOptions.template(undefined)).toBeUndefined();
+    });
+});

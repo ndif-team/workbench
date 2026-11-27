@@ -197,6 +197,7 @@ function SelectableTokenDisplay({
                             <span
                                 data-token-id={idx}
                                 data-token-side={side}
+                                data-template={token.template || undefined}
                                 onClick={(e) => handleTokenClick(e, idx)}
                                 onMouseEnter={() => onTokenHover?.(idx)}
                                 onMouseLeave={() => onTokenLeave?.()}
@@ -206,6 +207,10 @@ function SelectableTokenDisplay({
                                     !isSelected && !isFrozen && !loading && TOKEN_STYLES.clickable,
                                     !isSelected && !isFrozen && !loading && TOKEN_STYLES.hover,
                                     (isSelected || isFrozen) && TOKEN_STYLES.selected,
+                                    token.template &&
+                                        !isSelected &&
+                                        !isFrozen &&
+                                        PROMPT_TOKENS.template,
                                     token.text === "\\n" ? "w-full" : "w-fit",
                                     loading ? "cursor-progress" : "cursor-pointer",
                                 )}
@@ -321,6 +326,7 @@ function SourceTokenDisplay({
                             <span
                                 data-token-id={idx}
                                 data-token-side="source"
+                                data-template={token.template || undefined}
                                 onClick={(e) => handleTokenClick(e, idx)}
                                 className={cn(
                                     baseStyles,
@@ -333,6 +339,10 @@ function SourceTokenDisplay({
                                         !loading &&
                                         TOKEN_STYLES.hover,
                                     (isSelected || isPendingStart) && TOKEN_STYLES.selected,
+                                    token.template &&
+                                        !isSelected &&
+                                        !isPendingStart &&
+                                        PROMPT_TOKENS.template,
                                     token.text === "\\n" ? "w-full" : "w-fit",
                                     loading ? "cursor-progress" : "cursor-pointer",
                                     isInRange && !isRangeStart && "rounded-l-none ml-0",
@@ -940,6 +950,10 @@ interface PatchPromptSectionProps {
     tokens: Token[];
     setTokens?: (tokens: Token[]) => void; // Required for compact mode (auto-tokenize)
     selectedModel: string;
+    /** How compact mode tokenizes its prompt: `"chat"` through the model's
+     * chat template (`ToolOptions.template`), else as written. Switching it
+     * tokenizes the prompt again. */
+    template?: string;
     disabled?: boolean;
     placeholder?: string;
     isEditing: boolean;
@@ -975,6 +989,7 @@ export function PatchPromptSection({
     tokens,
     setTokens,
     selectedModel,
+    template,
     disabled = false,
     placeholder,
     isEditing,
@@ -1026,14 +1041,14 @@ export function PatchPromptSection({
         setIsTokenizing(true);
         setIsEditing(false);
         try {
-            const newTokens = await encodeText(prompt, selectedModel);
+            const newTokens = await encodeText(prompt, selectedModel, true, template);
             setTokens?.(newTokens);
         } catch (error) {
             console.error("Tokenization error:", error);
             setTokens?.([]);
         }
         setIsTokenizing(false);
-    }, [prompt, selectedModel, setTokens, setIsEditing]);
+    }, [prompt, selectedModel, template, setTokens, setIsEditing]);
 
     // Handle blur - use external for full mode, internal for compact
     const handleBlur = isCompact ? handleCompactBlur : externalOnBlur;
@@ -1051,13 +1066,13 @@ export function PatchPromptSection({
         }, 0);
     }, [disabled, loading, setIsEditing, textareaRef]);
 
-    // Re-tokenize on model change for compact mode
+    // Re-tokenize on a change of model or of chat template for compact mode
     useEffect(() => {
         if (isCompact && tokens.length > 0 && prompt && !isEditing) {
             handleCompactBlur();
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isCompact, selectedModel]);
+    }, [isCompact, selectedModel, template]);
 
     // Grow the textarea with its text; a composer's prompt area scrolls it
     useEffect(() => {
@@ -1088,12 +1103,20 @@ export function PatchPromptSection({
                 : null;
             const line = PatchPromptSection.LINE_PX;
             scroller.scrollTop = token ? Math.floor(token.offsetTop / line) * line : 0;
+            if (!token) PROMPT_TOKENS.showOwn(scroller);
         };
         showSelection();
         const observer = new ResizeObserver(showSelection);
         observer.observe(scroller);
         return () => observer.disconnect();
     }, [isFloating, firstSelected, isEditing, tokens.length]);
+
+    // Off a phone the area holds several lines: when a chat template's tokens
+    // come first, start it at the prompt's own as its tokens arrive.
+    useEffect(() => {
+        if (isFloating || isEditing) return;
+        PROMPT_TOKENS.showOwn(scrollerRef.current);
+    }, [isFloating, isEditing, tokens]);
 
     // Handle token click based on variant
     const handleTokenClick = useCallback(

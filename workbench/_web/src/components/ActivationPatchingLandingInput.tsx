@@ -28,6 +28,9 @@ interface ActivationPatchingLandingInputProps {
     tgtFreeze: number[];
     setTgtFreeze: (positions: number[]) => void;
     selectedModel: string;
+    /** How the prompts are tokenized: `"chat"` through the model's chat
+     * template (`ToolOptions.template`), else as written. */
+    template?: string;
     disabled?: boolean;
     /** Draws the composer's toolbar around the patch tools and the hint for
      * the next step, so they share the pickers' row. */
@@ -60,6 +63,7 @@ export function ActivationPatchingLandingInput({
     tgtFreeze,
     setTgtFreeze,
     selectedModel,
+    template,
     disabled = false,
     toolbar,
     box,
@@ -170,6 +174,7 @@ export function ActivationPatchingLandingInput({
                     tokens={srcTokens}
                     setTokens={setSrcTokens}
                     selectedModel={selectedModel}
+                    template={template}
                     disabled={disabled}
                     isEditing={srcEditing}
                     setIsEditing={setSrcEditing}
@@ -188,6 +193,7 @@ export function ActivationPatchingLandingInput({
                     tokens={tgtTokens}
                     setTokens={setTgtTokens}
                     selectedModel={selectedModel}
+                    template={template}
                     disabled={disabled}
                     isEditing={tgtEditing}
                     setIsEditing={setTgtEditing}

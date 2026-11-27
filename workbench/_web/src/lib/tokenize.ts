@@ -89,8 +89,15 @@ export function useIsTokenizing(prompt: string): boolean {
     return useTokenizing((s) => (s.pending[prompt.trim()] ?? 0) > 0);
 }
 
-/** A lens result's `input` (the prompt's tokens as text) as prompt tokens. The
+/** A lens result's `input` (the prompt's tokens as text) as prompt tokens,
+ * with the positions a chat template added (its `template`) marked. The
  * result carries no vocabulary ids, so each `id` is -1. */
-export function resultTokens(input: string[]): Token[] {
-    return input.map((text, idx) => ({ idx, id: -1, text }));
+export function resultTokens(input: string[], template?: number[] | null): Token[] {
+    const added = new Set(template ?? []);
+    return input.map((text, idx) => ({
+        idx,
+        id: -1,
+        text,
+        ...(added.has(idx) ? { template: true } : {}),
+    }));
 }

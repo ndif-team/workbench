@@ -36,6 +36,26 @@ export const PROMPT_TOKENS = {
     hover: "hover:bg-tool-accent/20 hover:ring-tool-accent/50",
     /** The model's predicted next token, after the prompt's own. */
     prediction: "cursor-default italic text-muted-foreground",
+    /** A token a chat template put around the prompt (`Token.template`):
+     * dimmed, so the prompt's own tokens read as the subject. Its element
+     * also carries `data-template`. */
+    template: "text-muted-foreground/60",
+    /**
+     * Scrolls `scroller`, a prompt area that may be shorter than its tokens,
+     * to the line of the prompt's own first token when a chat template's
+     * tokens come before it. At rest the area then shows the prompt, with
+     * the template a scroll above it.
+     */
+    showOwn(scroller: HTMLElement | null) {
+        if (!scroller) return;
+        const tokens = Array.from(scroller.querySelectorAll<HTMLElement>("[data-token-id]"));
+        if (!tokens[0]?.dataset.template) return;
+        const own = tokens.find((token) => !token.dataset.template);
+        if (!own) return;
+        const offset = own.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+        const padding = parseFloat(getComputedStyle(own.parentElement ?? own).paddingTop) || 0;
+        scroller.scrollTop += offset - padding;
+    },
     /** A token's text with its control characters spelled out, and how many newlines it held. */
     fixText(text: string) {
         const numNewlines = (text.match(/\n/g) || []).length;

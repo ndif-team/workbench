@@ -98,6 +98,7 @@ export function FloatingToolComposer({
             >
                 {notice && <div className="px-2 pt-2">{notice}</div>}
                 <div
+                    data-prompt-scroller={!ownPromptArea || undefined}
                     className={cn(
                         !ownPromptArea &&
                             "max-h-20 overflow-y-auto overscroll-contain transition-[max-height] focus-within:max-h-[45vh]",

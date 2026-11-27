@@ -339,13 +339,16 @@ export function LandingComposer({ loggedIn }: { loggedIn: boolean }) {
     const hasModels = modelsToSelect.length > 0;
 
     // The options the selected tool takes on the selected model, picked here
-    // and sent with the launch, whichever way it goes.
+    // and sent with the launch, whichever way it goes. Nothing has run yet,
+    // so each starts where the model starts it: a lens on a chat model on
+    // its chat template.
     const toolOptions = useToolOptions(
         ToolOptions.of(
             modelsToSelect.find((m) => m.name === selectedModel),
             toolTypeFromDisplay(selectedTool),
         ),
         undefined,
+        true,
     );
     const addOptions = (params: URLSearchParams) => {
         if (toolOptions.values) params.set("options", JSON.stringify(toolOptions.values));
@@ -800,6 +803,7 @@ export function LandingComposer({ loggedIn }: { loggedIn: boolean }) {
                             tgtFreeze={tgtFreeze}
                             setTgtFreeze={setTgtFreeze}
                             selectedModel={selectedModel}
+                            template={ToolOptions.template(toolOptions.values)}
                             disabled={showCaptcha || isSubmitting}
                             toolbar={toolbar}
                             box={box}

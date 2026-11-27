@@ -8,17 +8,20 @@ import { toolMeta } from "@/app/(shell)/components/toolMeta";
 import { TriangleAlert } from "lucide-react";
 import { useJLens } from "@/lib/api/jlensApi";
 import { useUpdateChartConfig } from "@/lib/api/configApi";
-import { JLensConfigData } from "@/types/jlens";
+import { JLensConfigData, JLensData } from "@/types/jlens";
 import { encodeText, resultTokens } from "@/lib/tokenize";
-import { Token } from "@/types/models";
+import { Token, ToolOption } from "@/types/models";
 import { jlensConfigEqualsExceptModel, tokenTextSequencesEqual } from "@/lib/configModelDiff";
 import { useDraftModel } from "@/hooks/useDraftModel";
+import { useToolOptions } from "@/hooks/useToolOptions";
+import { ToolOptions } from "@/lib/toolOptions";
 import { useFocusNewChartPrompt } from "@/hooks/useFocusNewChartPrompt";
 import { useBlurTokenizeScheduler } from "@/hooks/useBlurTokenizeScheduler";
 import { useBackgroundTokenPair } from "@/hooks/useBackgroundTokenPair";
 import { ToolPanelHeader } from "@/app/(shell)/components/ToolPanelHeader";
 import { LensPromptEditor } from "@/app/(shell)/components/lens/LensPromptEditor";
 import { LensParams } from "@/app/(shell)/components/lens/LensParams";
+import { ToolOptionControls, ToolOptionNotes } from "@/app/(shell)/components/ToolOptionControls";
 import { FloatingToolComposer } from "@/app/(shell)/components/FloatingToolComposer";
 import { useCapture } from "@/lib/analytics";
 
@@ -31,6 +34,9 @@ interface JLensConfig {
 interface JLensControlsProps {
     initialConfig: JLensConfig;
     selectedModel: string;
+    /** The options the lens takes on the selected model (`ToolOptions.of`),
+     * picked here and sent with a run. */
+    options: ToolOption[];
     modelsAvailable: boolean;
     /** True while the models query is in flight. Used to suppress the
      * "unavailable" banner during a fetch — even if the previous state was
@@ -49,6 +55,7 @@ interface JLensControlsProps {
 export function JLensControls({
     initialConfig,
     selectedModel,
+    options,
     modelsAvailable,
     modelsLoading = false,
     hasExistingData = false,
@@ -74,6 +81,16 @@ export function JLensControls({
     const [prompt, setPrompt] = useState(savedPrompt);
     const [topk, setTopk] = useState(savedTopk);
     const [includeEntropy, setIncludeEntropy] = useState(savedIncludeEntropy);
+    const toolOptions = useToolOptions(
+        options,
+        initialConfig.data?.options,
+        !hasExistingData || selectedModel !== savedModel,
+    );
+    const { reset: resetOptions } = toolOptions;
+    // How the prompt is tokenized on screen: under the picks, and under the
+    // saved config's for the saved prompt.
+    const template = ToolOptions.template(toolOptions.values);
+    const savedTemplate = ToolOptions.template(toolOptions.savedValues);
     const { draftModel, setDraftModel, restoreWorkspaceModel } = useDraftModel(
         savedModel,
         initialConfig.id,
@@ -102,12 +119,15 @@ export function JLensControls({
     const lastTokenizedPromptRef = useRef<string>("");
 
     /** Shows a finished run's own tokens, so a run never waits on the tokenizer. */
-    const showRunTokens = useCallback((input: string[], model: string, ranPrompt: string) => {
-        setTokenData(resultTokens(input));
-        setTokenizedModel(model);
-        setEditingText(false);
-        lastTokenizedPromptRef.current = ranPrompt;
-    }, []);
+    const showRunTokens = useCallback(
+        (data: Pick<JLensData, "input" | "template">, model: string, ranPrompt: string) => {
+            setTokenData(resultTokens(data.input, data.template));
+            setTokenizedModel(model);
+            setEditingText(false);
+            lastTokenizedPromptRef.current = ranPrompt;
+        },
+        [],
+    );
 
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const tokenContainerRef = useRef<HTMLDivElement>(null);
@@ -140,7 +160,7 @@ export function JLensControls({
         if (!prompt || !selectedModel) return;
         if (tokenizedModel === selectedModel) return;
         let cancelled = false;
-        encodeText(prompt, selectedModel)
+        encodeText(prompt, selectedModel, true, template)
             .then((tokens) => {
                 if (cancelled || tokens.length === 0) return;
                 setTokenData(tokens);
@@ -154,7 +174,7 @@ export function JLensControls({
         return () => {
             cancelled = true;
         };
-    }, [selectedModel, hasExistingData, editingText, prompt, tokenizedModel]);
+    }, [selectedModel, hasExistingData, editingText, prompt, tokenizedModel, template]);
 
     // Initial-load tokenization for the visible token view. Uses the SAVED
     // model — the one that produced the existing visualization — so switching
@@ -164,7 +184,7 @@ export function JLensControls({
         const fetchTokens = async () => {
             if (!savedPrompt || !savedModel) return;
             try {
-                const tokens = await encodeText(savedPrompt, savedModel);
+                const tokens = await encodeText(savedPrompt, savedModel, true, savedTemplate);
                 if (tokens.length > 0) {
                     setTokenData(tokens);
                     setTokenizedModel(savedModel);
@@ -176,7 +196,7 @@ export function JLensControls({
             }
         };
         fetchTokens();
-    }, [initialConfig.id, savedPrompt, savedModel]);
+    }, [initialConfig.id, savedPrompt, savedModel, savedTemplate]);
 
     useEffect(() => {
         let isCancelled = false;
@@ -202,6 +222,7 @@ export function JLensControls({
                     prompt: trimmedPrompt,
                     topk: savedTopk,
                     includeEntropy: savedIncludeEntropy,
+                    options: toolOptions.values,
                 };
                 const data = await computeJLens({
                     lensRequest: { completion: config, chartId },
@@ -209,7 +230,7 @@ export function JLensControls({
                     trigger: "launch",
                 });
                 if (isCancelled) return;
-                showRunTokens(data.input, selectedModel, trimmedPrompt);
+                showRunTokens(data, selectedModel, trimmedPrompt);
                 await updateConfig({
                     configId: initialConfig.id,
                     chartId,
@@ -232,6 +253,7 @@ export function JLensControls({
         savedPrompt,
         savedTopk,
         savedIncludeEntropy,
+        toolOptions.values,
         chartId,
         initialConfig.id,
         workspaceId,
@@ -273,7 +295,7 @@ export function JLensControls({
         const runsBefore = runCountRef.current;
         let tokens: Token[];
         try {
-            tokens = await encodeText(prompt, selectedModel);
+            tokens = await encodeText(prompt, selectedModel, true, template);
         } catch {
             return;
         }
@@ -291,7 +313,16 @@ export function JLensControls({
         if (promptChanged && modelChanged) {
             setDraftModel(selectedModel);
         }
-    }, [prompt, selectedModel, tokenizedModel]);
+    }, [prompt, selectedModel, tokenizedModel, template]);
+
+    // The preview follows the chat template being switched on or off, since
+    // the template's tokens are part of what the prompt becomes.
+    const previewedTemplateRef = useRef(template);
+    useEffect(() => {
+        if (previewedTemplateRef.current === template) return;
+        previewedTemplateRef.current = template;
+        if (!editingText && prompt.trim()) void handleTokenize();
+    }, [template, editingText, prompt, handleTokenize]);
 
     const handleSubmit = useCallback(async () => {
         // Trim surrounding whitespace: a trailing space tokenizes as its own
@@ -306,6 +337,7 @@ export function JLensControls({
             prompt: trimmedPrompt,
             topk,
             includeEntropy,
+            options: toolOptions.values,
         };
 
         try {
@@ -314,7 +346,7 @@ export function JLensControls({
                 configId: initialConfig.id,
                 trigger: "run",
             });
-            showRunTokens(data.input, selectedModel, trimmedPrompt);
+            showRunTokens(data, selectedModel, trimmedPrompt);
             await updateConfig({
                 configId: initialConfig.id,
                 chartId,
@@ -332,6 +364,7 @@ export function JLensControls({
         prompt,
         topk,
         includeEntropy,
+        toolOptions.values,
         selectedModel,
         chartId,
         initialConfig.id,
@@ -372,6 +405,7 @@ export function JLensControls({
         setPrompt(savedPrompt);
         setTopk(savedTopk);
         setIncludeEntropy(savedIncludeEntropy);
+        resetOptions();
         setDraftModel(savedModel);
         restoreWorkspaceModel(savedModel);
         lastSyncedPromptRef.current = savedPrompt;
@@ -379,7 +413,7 @@ export function JLensControls({
         // Re-tokenize the restored prompt under the saved model so the
         // visible token view matches the restored config.
         if (!savedPrompt || !savedModel) return;
-        encodeText(savedPrompt, savedModel)
+        encodeText(savedPrompt, savedModel, true, savedTemplate)
             .then((tokens) => {
                 if (tokens.length > 0) {
                     setTokenData(tokens);
@@ -396,6 +430,8 @@ export function JLensControls({
         savedTopk,
         savedIncludeEntropy,
         savedModel,
+        savedTemplate,
+        resetOptions,
         blurTokenize,
         setDraftModel,
         restoreWorkspaceModel,
@@ -409,7 +445,7 @@ export function JLensControls({
         blurTokenize.cancel();
         setDraftModel(selectedModel);
         if (!prompt) return;
-        encodeText(prompt, selectedModel)
+        encodeText(prompt, selectedModel, true, template)
             .then((tokens) => {
                 if (tokens.length > 0) {
                     setTokenData(tokens);
@@ -421,7 +457,7 @@ export function JLensControls({
             .catch(() => {
                 /* user can manually retokenize */
             });
-    }, [selectedModel, prompt, blurTokenize, setDraftModel]);
+    }, [selectedModel, prompt, template, blurTokenize, setDraftModel]);
 
     // --- diff state -----------------------------------------------------------
 
@@ -431,8 +467,8 @@ export function JLensControls({
                 prompt,
                 topk,
                 includeEntropy,
-            }),
-        [initialConfig.data, prompt, topk, includeEntropy],
+            }) && toolOptions.matchesSaved,
+        [initialConfig.data, prompt, topk, includeEntropy, toolOptions.matchesSaved],
     );
 
     // Draft is dirty if any non-model field differs OR the draft model differs
@@ -485,14 +521,28 @@ export function JLensControls({
         />
     );
 
-    const params = (
-        <LensParams
-            topk={topk}
-            onTopkChange={setTopk}
-            includeEntropy={includeEntropy}
-            onIncludeEntropyChange={setIncludeEntropy}
-            disabled={!interactive}
-        />
+    /** The run's parameters; the options the model's lens takes join the
+     * entropy check. The side panel explains them in tooltips, the phone's
+     * popover (`touch`) under the parameters. */
+    const params = (touch: boolean) => (
+        <>
+            <LensParams
+                topk={topk}
+                onTopkChange={setTopk}
+                includeEntropy={includeEntropy}
+                onIncludeEntropyChange={setIncludeEntropy}
+                disabled={!interactive}
+            >
+                <ToolOptionControls
+                    options={toolOptions.options}
+                    values={toolOptions.values}
+                    onPick={toolOptions.pick}
+                    disabled={!interactive}
+                    touch={touch}
+                />
+            </LensParams>
+            {touch && <ToolOptionNotes options={toolOptions.options} values={toolOptions.values} />}
+        </>
     );
 
     const unsupportedNotice = !modelSupported && (
@@ -529,7 +579,7 @@ export function JLensControls({
             <FloatingToolComposer
                 title="J-Lens"
                 prompt={promptEditor}
-                params={params}
+                params={params(true)}
                 notice={unsupportedNotice}
                 runDisabled={!interactive || !prompt.trim()}
                 onRun={handleSubmit}
@@ -545,7 +595,7 @@ export function JLensControls({
                 {unsupportedNotice}
                 {promptEditor}
 
-                {params}
+                {params(false)}
 
                 <ToolRunButton
                     tool="jlens"

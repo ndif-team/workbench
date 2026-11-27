@@ -32,6 +32,7 @@ import {
 import { apConfigEqualsExceptModel, tokenTextSequencesEqual } from "@/lib/configModelDiff";
 import { useDraftModel } from "@/hooks/useDraftModel";
 import { useToolOptions } from "@/hooks/useToolOptions";
+import { ToolOptions } from "@/lib/toolOptions";
 import { useFocusNewChartPrompt } from "@/hooks/useFocusNewChartPrompt";
 import { useBlurTokenizeScheduler } from "@/hooks/useBlurTokenizeScheduler";
 import { useBackgroundTokenPair } from "@/hooks/useBackgroundTokenPair";
@@ -115,8 +116,17 @@ export function ActivationPatchingControls({
     const [tgtFreeze, setTgtFreeze] = useState<number[]>(initialTgtFreeze);
     const lastTokenizedTgtPromptRef = useRef<string>("");
 
-    const toolOptions = useToolOptions(options, initialConfig.data?.options);
+    const toolOptions = useToolOptions(
+        options,
+        initialConfig.data?.options,
+        !hasExistingData || selectedModel !== savedModel,
+    );
     const { reset: resetOptions } = toolOptions;
+    // How the prompts are tokenized on screen: under the picks, and under the
+    // saved config's for the saved prompts. The patch positions index those
+    // tokens, so a chat template's tokens count.
+    const template = ToolOptions.template(toolOptions.values);
+    const savedTemplate = ToolOptions.template(toolOptions.savedValues);
     const [tgtEditing, setTgtEditing] = useState(!initialTgtPrompt); // Start in view mode if prompt exists
     const [tgtTokenizedModel, setTgtTokenizedModel] = useState<string | null>(null);
     const tgtTextareaRef = useRef<HTMLTextAreaElement>(null);
@@ -239,7 +249,7 @@ export function ActivationPatchingControls({
         // visible tokens match the restored config (and the arrows align).
         if (!m) return;
         if (savedSrcPrompt) {
-            encodeText(savedSrcPrompt, m)
+            encodeText(savedSrcPrompt, m, true, savedTemplate)
                 .then((tokens) => {
                     if (tokens.length > 0) {
                         setSrcTokens(tokens);
@@ -253,7 +263,7 @@ export function ActivationPatchingControls({
                 });
         }
         if (savedTgtPrompt) {
-            encodeText(savedTgtPrompt, m)
+            encodeText(savedTgtPrompt, m, true, savedTemplate)
                 .then((tokens) => {
                     if (tokens.length > 0) {
                         setTgtTokens(tokens);
@@ -268,6 +278,7 @@ export function ActivationPatchingControls({
         }
     }, [
         initialConfig.data,
+        savedTemplate,
         setSrcPos,
         setTgtPos,
         setTgtFreeze,
@@ -297,7 +308,7 @@ export function ActivationPatchingControls({
         if (tgtPos.length > 0) setTgtPos([]);
         if (tgtFreeze.length > 0) setTgtFreeze([]);
         if (srcPrompt) {
-            encodeText(srcPrompt, selectedModel)
+            encodeText(srcPrompt, selectedModel, true, template)
                 .then((tokens) => {
                     if (tokens.length > 0) {
                         setSrcTokens(tokens);
@@ -311,7 +322,7 @@ export function ActivationPatchingControls({
                 });
         }
         if (tgtPrompt) {
-            encodeText(tgtPrompt, selectedModel)
+            encodeText(tgtPrompt, selectedModel, true, template)
                 .then((tokens) => {
                     if (tokens.length > 0) {
                         setTgtTokens(tokens);
@@ -326,6 +337,7 @@ export function ActivationPatchingControls({
         }
     }, [
         selectedModel,
+        template,
         srcPrompt,
         tgtPrompt,
         srcPos,
@@ -336,6 +348,16 @@ export function ActivationPatchingControls({
         setTgtFreeze,
         setPendingRangeStart,
     ]);
+
+    // Switching the chat template on or off changes what both prompts are
+    // tokenized into, so the picked positions go, as when the tokens change
+    // under another model, and both prompts are tokenized again.
+    const tokenizedTemplateRef = useRef(template);
+    useEffect(() => {
+        if (tokenizedTemplateRef.current === template) return;
+        tokenizedTemplateRef.current = template;
+        updateConfigModel();
+    }, [template, updateConfigModel]);
 
     // Fetch chart data for prediction tokens (cached by React Query)
     interface ActivationPatchingChart {
@@ -389,7 +411,7 @@ export function ActivationPatchingControls({
         let cancelled = false;
 
         if (srcPrompt && !srcEditing && srcTokenizedModel !== selectedModel) {
-            encodeText(srcPrompt, selectedModel)
+            encodeText(srcPrompt, selectedModel, true, template)
                 .then((tokens) => {
                     if (cancelled || tokens.length === 0) return;
                     setSrcTokens(tokens);
@@ -403,7 +425,7 @@ export function ActivationPatchingControls({
         }
 
         if (tgtPrompt && !tgtEditing && tgtTokenizedModel !== selectedModel) {
-            encodeText(tgtPrompt, selectedModel)
+            encodeText(tgtPrompt, selectedModel, true, template)
                 .then((tokens) => {
                     if (cancelled || tokens.length === 0) return;
                     setTgtTokens(tokens);
@@ -422,6 +444,7 @@ export function ActivationPatchingControls({
     }, [
         hasExistingData,
         selectedModel,
+        template,
         srcPrompt,
         tgtPrompt,
         srcEditing,
@@ -439,7 +462,12 @@ export function ActivationPatchingControls({
             if (!savedModel) return;
             try {
                 if (initialConfig.data?.srcPrompt) {
-                    const tokens = await encodeText(initialConfig.data.srcPrompt, savedModel);
+                    const tokens = await encodeText(
+                        initialConfig.data.srcPrompt,
+                        savedModel,
+                        true,
+                        savedTemplate,
+                    );
                     if (tokens.length > 0) {
                         setSrcTokens(tokens);
                         setSrcTokenizedModel(savedModel);
@@ -448,7 +476,12 @@ export function ActivationPatchingControls({
                     }
                 }
                 if (initialConfig.data?.tgtPrompt) {
-                    const tokens = await encodeText(initialConfig.data.tgtPrompt, savedModel);
+                    const tokens = await encodeText(
+                        initialConfig.data.tgtPrompt,
+                        savedModel,
+                        true,
+                        savedTemplate,
+                    );
                     if (tokens.length > 0) {
                         setTgtTokens(tokens);
                         setTgtTokenizedModel(savedModel);
@@ -461,12 +494,12 @@ export function ActivationPatchingControls({
             }
         };
         fetchTokens();
-    }, [initialConfig.id, savedModel]);
+    }, [initialConfig.id, savedModel, savedTemplate]);
 
     // Handle tokenization for source prompt
     const handleSrcTokenize = useCallback(async () => {
         if (!srcPrompt) return;
-        const tokens = await encodeText(srcPrompt, selectedModel);
+        const tokens = await encodeText(srcPrompt, selectedModel, true, template);
         if (tokens.length > 0) {
             const tokensChanged =
                 tokens.length !== srcTokens.length ||
@@ -501,7 +534,7 @@ export function ActivationPatchingControls({
             if (promptChanged && modelChanged) {
                 setDraftModel(selectedModel);
                 if (tgtPrompt && !tgtEditing) {
-                    encodeText(tgtPrompt, selectedModel)
+                    encodeText(tgtPrompt, selectedModel, true, template)
                         .then((tgtToks) => {
                             if (tgtToks.length === 0) return;
                             setTgtTokens(tgtToks);
@@ -517,6 +550,7 @@ export function ActivationPatchingControls({
     }, [
         srcPrompt,
         selectedModel,
+        template,
         srcPos,
         tgtPos,
         srcTokens,
@@ -529,7 +563,7 @@ export function ActivationPatchingControls({
     // Handle tokenization for target prompt
     const handleTgtTokenize = useCallback(async () => {
         if (!tgtPrompt) return;
-        const tokens = await encodeText(tgtPrompt, selectedModel);
+        const tokens = await encodeText(tgtPrompt, selectedModel, true, template);
         if (tokens.length > 0) {
             const tokensChanged =
                 tokens.length !== tgtTokens.length ||
@@ -556,7 +590,7 @@ export function ActivationPatchingControls({
             if (promptChanged && modelChanged) {
                 setDraftModel(selectedModel);
                 if (srcPrompt && !srcEditing) {
-                    encodeText(srcPrompt, selectedModel)
+                    encodeText(srcPrompt, selectedModel, true, template)
                         .then((srcToks) => {
                             if (srcToks.length === 0) return;
                             setSrcTokens(srcToks);
@@ -572,6 +606,7 @@ export function ActivationPatchingControls({
     }, [
         tgtPrompt,
         selectedModel,
+        template,
         srcPos,
         tgtPos,
         tgtFreeze,
@@ -668,6 +703,12 @@ export function ActivationPatchingControls({
                 request: {
                     completion: config,
                     chartId,
+                    tokens: template
+                        ? {
+                              src: srcTokens.map((token) => token.id),
+                              tgt: tgtTokens.map((token) => token.id),
+                          }
+                        : undefined,
                 },
                 configId: initialConfig.id,
                 trigger: "run",
@@ -691,6 +732,9 @@ export function ActivationPatchingControls({
         tgtPos,
         tgtFreeze,
         toolOptions.values,
+        template,
+        srcTokens,
+        tgtTokens,
         selectedModel,
         chartId,
         initialConfig.id,
@@ -724,9 +768,28 @@ export function ActivationPatchingControls({
                     // Home picked the positions on these prompts' tokens under
                     // the launch's model, so the run needs no tokens of its own;
                     // the token view loads beside it. Another model retokenizes.
+                    // Prompts sent through a chat template run on their tokens
+                    // as Home showed them, which the tab still holds.
+                    const ids = async (prompt: string) =>
+                        (await encodeText(prompt, selectedModel, true, template)).map(
+                            (token) => token.id,
+                        );
+                    const tokens = template
+                        ? { src: await ids(initialSrcPrompt), tgt: await ids(initialTgtPrompt) }
+                        : undefined;
                     if (selectedModel !== savedModel) {
-                        const srcToks = await encodeText(initialSrcPrompt, selectedModel);
-                        const tgtToks = await encodeText(initialTgtPrompt, selectedModel);
+                        const srcToks = await encodeText(
+                            initialSrcPrompt,
+                            selectedModel,
+                            true,
+                            template,
+                        );
+                        const tgtToks = await encodeText(
+                            initialTgtPrompt,
+                            selectedModel,
+                            true,
+                            template,
+                        );
 
                         if (srcToks.length <= 1 || tgtToks.length <= 1) return;
 
@@ -766,6 +829,7 @@ export function ActivationPatchingControls({
                         request: {
                             completion: config,
                             chartId,
+                            tokens,
                         },
                         configId: initialConfig.id,
                         trigger: "launch",
@@ -793,6 +857,7 @@ export function ActivationPatchingControls({
         initialTgtPos,
         initialTgtFreeze,
         toolOptions.values,
+        template,
         chartId,
         initialConfig.id,
         initialConfig.data,

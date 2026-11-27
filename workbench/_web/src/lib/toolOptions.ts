@@ -10,6 +10,12 @@ import type { Model, ToolChoice, ToolOption, ToolOptionValues } from "@/types/mo
  */
 export class ToolOptions {
     private static readonly NONE: ToolOption[] = [];
+    /** The one option known here by name: how a prompt is sent (nnsightful's
+     * `ChatTemplate`), since it also decides how the prompt is tokenized on
+     * screen. `CHAT` is its value for a prompt sent through the model's chat
+     * template. */
+    static readonly TEMPLATE = "template";
+    static readonly CHAT = "chat";
 
     /** The options `tool` takes on `model`: none on most models, none while
      *  the catalog has not listed the model, and none without a tool. */
@@ -19,21 +25,32 @@ export class ToolOptions {
 
     /**
      * The value each of `options` runs with: the picked one while the option
-     * still takes it, else its default. `undefined` when there are no
-     * options, so that a config and a run then carry none.
+     * still takes it, else its default, which is what a run without the pick
+     * does and so what a chart saved without it ran with. With `fresh`, for a
+     * chart that has not run on this model, an option without a pick starts
+     * at its `initial` instead. `undefined` when there are no options, so
+     * that a config and a run then carry none.
      */
     static values(
         options: ToolOption[],
         picked: ToolOptionValues | undefined,
+        fresh = false,
     ): ToolOptionValues | undefined {
         if (options.length === 0) return undefined;
         return Object.fromEntries(
             options.map((option) => {
                 const value = picked?.[option.name];
                 const offered = option.choices.some((choice) => choice.value === value);
-                return [option.name, offered ? (value as string) : option.default];
+                const unpicked = (fresh && option.initial) || option.default;
+                return [option.name, offered ? (value as string) : unpicked];
             }),
         );
+    }
+
+    /** How a prompt is tokenized under these values: `CHAT` when they send it
+     * through the model's chat template, else `undefined`, as written. */
+    static template(values: ToolOptionValues | undefined): string | undefined {
+        return values?.[ToolOptions.TEMPLATE] === ToolOptions.CHAT ? ToolOptions.CHAT : undefined;
     }
 
     /** Whether two sets of values pick the same value for every option. */

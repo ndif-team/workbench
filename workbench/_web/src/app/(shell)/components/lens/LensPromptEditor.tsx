@@ -1,4 +1,4 @@
-import type { ChangeEvent, KeyboardEvent, RefObject } from "react";
+import { useEffect, type ChangeEvent, type KeyboardEvent, type RefObject } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { PROMPT_FIELD, PROMPT_TOKENS } from "@/components/promptField";
 import { useIsTokenizing } from "@/lib/tokenize";
@@ -50,6 +50,14 @@ export function LensPromptEditor({
     const text = PROMPT_FIELD.text;
     const awaitingTokens = useIsTokenizing(prompt);
 
+    // A phone's composer shows a few lines of the prompt at rest: when a chat
+    // template's tokens come first, start it at the prompt's own.
+    useEffect(() => {
+        if (editing) return;
+        const scroller = tokenContainerRef.current?.closest<HTMLElement>("[data-prompt-scroller]");
+        PROMPT_TOKENS.showOwn(scroller ?? null);
+    }, [editing, tokens, tokenContainerRef]);
+
     return (
         <div
             className={cn("relative", awaitingTokens && PROMPT_FIELD.tokenizing)}
@@ -95,9 +103,11 @@ export function LensPromptEditor({
                                 <span key={`token-${idx}`}>
                                     <span
                                         data-token-id={idx}
+                                        data-template={token.template || undefined}
                                         className={cn(
                                             PROMPT_TOKENS.token,
                                             PROMPT_TOKENS.outline,
+                                            token.template && PROMPT_TOKENS.template,
                                             text,
                                             !loading && PROMPT_TOKENS.hover,
                                             token.text === "\\n" ? "w-full" : "w-fit",

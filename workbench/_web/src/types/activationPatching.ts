@@ -56,4 +56,8 @@ export interface ActivationPatchingApiRequest {
     tgt_freeze: number[]; // Token positions in target prompt to freeze
     token_ids: number[]; // Token IDs to track
     options?: ToolOptionValues; // Sent for a model whose patching takes options
+    /** The prompts' token ids as tokenized on screen; given, the run patches
+     * these instead of tokenizing the prompts again. */
+    src_tokens?: number[];
+    tgt_tokens?: number[];
 }
