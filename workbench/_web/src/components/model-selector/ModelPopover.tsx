@@ -18,8 +18,10 @@ import {
 import type { Model } from "@/types/models";
 
 /**
- * Rich model picker body — search field + heat-sorted Base/Chat groups +
- * arrow-key navigation + a bottom fade while rows are below the fold.
+ * Rich model picker body — search field + Base and Chat tabs over the open
+ * group's heat-sorted rows + arrow-key navigation + a bottom fade while rows
+ * are below the fold. A row is its status dot, name and publisher; the dot
+ * alone carries the status, named in its tooltip.
  * Designed to be dropped inside any Popover or floating container.
  *
  * Hosted by:
@@ -41,11 +43,10 @@ interface ModelPopoverProps {
      * small pre-filtered model set (e.g. the landing page only-hot popover).
      * Defaults to true. */
     showSearch?: boolean;
-    /** Tighter dimensions + minimal row chrome (drops org and uppercase
-     * heat label; the heat dot still encodes status). Use on the landing
-     * popover where the model set is already small and pre-filtered. A phone
-     * gets a narrower menu with the same minimal rows either way, at its
-     * own scale (`PhoneMenu`). */
+    /** Tighter dimensions + minimal row chrome (drops the publisher). Use
+     * where the model set is already small and pre-filtered. A phone gets a
+     * narrower menu with the same minimal rows either way, at its own scale
+     * (`PhoneMenu`). */
     compact?: boolean;
     /** When true, only runnable (hot/warm) models are listed — cold models
      * must be deployed first and aren't offered as active choices. The
@@ -59,9 +60,6 @@ interface ModelPopoverProps {
     isModelDisabled?: (model: Model) => boolean;
     /** Tooltip text shown on a disabled row. */
     disabledReason?: string;
-    /** Show Base and Chat as tabs, one group at a time, instead of stacked.
-     * Opens on the selected model's group; ← and → switch tabs. */
-    groupTabs?: boolean;
 }
 
 type ModelGroup = "base" | "chat";
@@ -91,7 +89,6 @@ export function ModelPopover({
     selectableOnly = false,
     isModelDisabled,
     disabledReason,
-    groupTabs = false,
 }: ModelPopoverProps) {
     const isDisabled = React.useCallback(
         (m: Model) => (isModelDisabled ? isModelDisabled(m) : false),
@@ -139,11 +136,16 @@ export function ModelPopover({
     const [tab, setTab] = React.useState<ModelGroup>(() =>
         models.find((m) => m.name === selectedName)?.is_chat ? "chat" : "base",
     );
-    // With tabs, keyboard navigation and Enter stay within the open group.
-    const flat = React.useMemo(
-        () => (groupTabs ? (tab === "chat" ? chat : base) : [...base, ...chat]),
-        [groupTabs, tab, base, chat],
-    );
+    // Keyboard navigation and Enter stay within the open group.
+    const flat = tab === "chat" ? chat : base;
+
+    // A search that matches nothing in the open group and something in the
+    // other one opens that one, so a name typed in full always finds its row.
+    React.useEffect(() => {
+        if (!query.trim()) return;
+        if (tab === "base" && base.length === 0 && chat.length > 0) setTab("chat");
+        if (tab === "chat" && chat.length === 0 && base.length > 0) setTab("base");
+    }, [query, tab, base.length, chat.length]);
 
     // Track the highlighted row by model NAME, not index. When the list
     // re-sorts (e.g. selecting a model pins it to the top), the index of the
@@ -193,7 +195,8 @@ export function ModelPopover({
         } else if (e.key === "ArrowUp") {
             e.preventDefault();
             moveActive(-1);
-        } else if (groupTabs && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !query) {
+            // ← and → switch tabs, unless they are moving through a search.
             e.preventDefault();
             setTab((t) => (t === "base" ? "chat" : "base"));
         } else if (e.key === "Enter") {
@@ -251,48 +254,39 @@ export function ModelPopover({
                 </div>
             )}
 
-            {groupTabs && (
-                <div
-                    role="tablist"
-                    aria-label="Model type"
-                    className="flex shrink-0 items-center gap-0.5 border-b px-2 py-1 max-md:gap-1 max-md:py-1.5"
-                >
-                    {(
-                        [
-                            ["base", "Base", base.length],
-                            ["chat", "Chat", chat.length],
-                        ] as const
-                    ).map(([value, label, count]) => (
-                        <Button
-                            key={value}
-                            type="button"
-                            role="tab"
-                            aria-selected={tab === value}
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setTab(value)}
-                            className={cn(
-                                "h-6 gap-1 px-2 text-xs text-muted-foreground",
-                                PhoneMenu.TAB,
-                                tab === value && "bg-accent text-foreground dark:bg-accent/50",
-                            )}
-                        >
-                            {label}
-                            <span className="tabular-nums text-muted-foreground">{count}</span>
-                        </Button>
-                    ))}
-                </div>
-            )}
-
-            {/* Groups — each scrolls independently inside its own per-section
-                cap, sized to content. A short group doesn't claim space the
-                long group could use; a long group scrolls within its own cap
-                without pushing the other below the fold. With tabs, the open
-                group alone, without its heading. */}
             <div
-                role={groupTabs ? "tabpanel" : "menu"}
-                className="flex min-h-0 flex-auto flex-col overflow-y-auto"
+                role="tablist"
+                aria-label="Model type"
+                className="flex shrink-0 items-center gap-0.5 border-b px-2 py-1 max-md:gap-1 max-md:py-1.5"
             >
+                {(
+                    [
+                        ["base", "Base", base.length],
+                        ["chat", "Chat", chat.length],
+                    ] as const
+                ).map(([value, label, count]) => (
+                    <Button
+                        key={value}
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === value}
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setTab(value)}
+                        className={cn(
+                            "h-6 gap-1 px-2 text-xs text-muted-foreground",
+                            PhoneMenu.TAB,
+                            tab === value && "bg-accent text-foreground dark:bg-accent/50",
+                        )}
+                    >
+                        {label}
+                        <span className="tabular-nums text-muted-foreground">{count}</span>
+                    </Button>
+                ))}
+            </div>
+
+            {/* The open group's rows, which scroll inside their own cap. */}
+            <div role="tabpanel" className="flex min-h-0 flex-auto flex-col overflow-y-auto">
                 {flat.length === 0 ? (
                     <div className="text-center py-6 text-muted-foreground text-sm px-3">
                         {query ? (
@@ -301,7 +295,7 @@ export function ModelPopover({
                             `No ${tab === "chat" ? "chat" : "base"} models are available right now.`
                         )}
                     </div>
-                ) : groupTabs ? (
+                ) : (
                     <Group
                         rows={flat}
                         selectedName={selectedName}
@@ -313,37 +307,6 @@ export function ModelPopover({
                         isDisabled={isDisabled}
                         disabledReason={disabledReason}
                     />
-                ) : (
-                    <>
-                        {base.length > 0 && (
-                            <Group
-                                title="Base"
-                                rows={base}
-                                selectedName={selectedName}
-                                activeName={flat[active]?.name}
-                                onSelect={onSelect}
-                                onHover={setActiveName}
-                                rowRefs={rowRefs}
-                                compact={compact}
-                                isDisabled={isDisabled}
-                                disabledReason={disabledReason}
-                            />
-                        )}
-                        {chat.length > 0 && (
-                            <Group
-                                title="Chat"
-                                rows={chat}
-                                selectedName={selectedName}
-                                activeName={flat[active]?.name}
-                                onSelect={onSelect}
-                                onHover={setActiveName}
-                                rowRefs={rowRefs}
-                                compact={compact}
-                                isDisabled={isDisabled}
-                                disabledReason={disabledReason}
-                            />
-                        )}
-                    </>
                 )}
             </div>
 
@@ -356,10 +319,9 @@ export function ModelPopover({
     );
 }
 
-/** One model group: its heading (`title`, with its count; none under a tab)
- *  over its rows. */
+/** The open group's rows, in a list that scrolls and fades at its foot while
+ *  more rows are below. */
 function Group({
-    title,
     rows,
     selectedName,
     activeName,
@@ -370,7 +332,6 @@ function Group({
     isDisabled,
     disabledReason,
 }: {
-    title?: string;
     rows: Model[];
     selectedName: string;
     activeName: string | undefined;
@@ -396,41 +357,13 @@ function Group({
         : undefined;
 
     return (
-        <section className={cn("flex flex-col", !title && "pt-1")}>
-            {title && (
-                <div
-                    className={cn(
-                        "flex items-baseline gap-1.5 shrink-0",
-                        compact ? "pt-1.5 pb-0.5 px-2" : "pt-2.5 pb-1 px-3",
-                        "max-md:px-4 max-md:pt-3 max-md:pb-1",
-                    )}
-                >
-                    <span
-                        className={cn(
-                            "font-medium text-muted-foreground",
-                            compact ? "text-[10px] uppercase tracking-wide" : "text-xs",
-                            PhoneMenu.NOTE,
-                        )}
-                    >
-                        {title}
-                    </span>
-                    <span
-                        className={cn(
-                            "text-muted-foreground/70 tabular-nums",
-                            compact ? "text-[10px]" : "text-xs",
-                            PhoneMenu.NOTE,
-                        )}
-                    >
-                        {rows.length}
-                    </span>
-                </div>
-            )}
+        <section className="flex flex-col pt-1">
             <div
                 ref={listRef}
                 onScroll={measure}
                 className={cn(
                     "overflow-y-auto pb-1 max-md:max-h-64",
-                    compact ? "max-h-[140px]" : "max-h-[180px]",
+                    compact ? "max-h-[140px]" : "max-h-[260px]",
                 )}
                 style={fadeMask ? { maskImage: fadeMask, WebkitMaskImage: fadeMask } : undefined}
             >
@@ -508,12 +441,15 @@ const Row = React.forwardRef<HTMLButtonElement, RowProps>(function Row(
             )}
         >
             <span
+                title={`${meta.label}: ${meta.detail}`}
                 className={cn("rounded-full", compact ? "size-1.5" : "size-2", PhoneMenu.DOT)}
                 style={{
                     backgroundColor: meta.color,
                     boxShadow: `0 0 0 ${compact ? 2 : 3}px color-mix(in oklab, ${meta.color} 13%, transparent)`,
                 }}
-            />
+            >
+                <span className="sr-only">{meta.label}</span>
+            </span>
             <span className="flex items-baseline gap-2 min-w-0">
                 <span
                     className={cn(
@@ -532,20 +468,10 @@ const Row = React.forwardRef<HTMLButtonElement, RowProps>(function Row(
                     </span>
                 )}
             </span>
-            {/* Compact mode drops the uppercase heat label; the dot color
-                already encodes status. Only the check for the selected row
-                remains visible at the end. */}
-            <span
-                className="inline-flex items-center"
-                style={{ color: selected ? "hsl(var(--primary))" : meta.color }}
-            >
-                {selected ? (
-                    <Check className={cn("size-3", PhoneMenu.CHECK)} />
-                ) : compact ? null : (
-                    <span className="text-xs font-semibold uppercase tracking-wide max-sm:hidden">
-                        {meta.label}
-                    </span>
-                )}
+            {/* The row ends in the selected one's check and nothing else: the
+                dot carries the status. */}
+            <span className="inline-flex items-center text-primary">
+                {selected && <Check className={cn("size-3", PhoneMenu.CHECK)} />}
             </span>
         </button>
     );
