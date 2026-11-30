@@ -216,7 +216,6 @@ function ModelTriggerPopover({
                         onModelChange(name);
                         setOpen(false);
                     }}
-                    showSearch={false}
                     isModelDisabled={
                         toolType ? (m) => !isToolSupportedForModel(toolType, m) : undefined
                     }
@@ -228,7 +227,7 @@ function ModelTriggerPopover({
                             <Link
                                 href={loggedIn ? "/models" : "/login"}
                                 className={cn(
-                                    "flex items-center justify-between gap-2 px-2 py-1.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground transition-colors group",
+                                    "flex items-center justify-between gap-2 px-3 py-1.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground transition-colors group",
                                     PhoneMenu.FOOTER,
                                 )}
                             >

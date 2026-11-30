@@ -12,9 +12,11 @@ const REAL_NDIF_TIMEOUT_MS = 90_000;
 // The model the E2E suite runs against. Must be one NDIF currently serves "hot";
 // gpt2 dropped out of the hot set, so the suite uses gpt-j-6b. E2E_MODEL is the
 // full HF id (URL params, workshop config, model-select option); E2E_MODEL_LABEL
-// is the short name shown in the picker/pill.
+// is the short name shown in the picker/pill, and E2E_MODEL_TAB the picker's
+// tab that lists it (Base or Chat).
 export const E2E_MODEL = "EleutherAI/gpt-j-6b";
 export const E2E_MODEL_LABEL = "gpt-j-6b";
+const E2E_MODEL_TAB = "Base";
 const E2E_MODEL_RE = new RegExp(E2E_MODEL_LABEL, "i");
 
 const DEBUG_NETWORK = !!process.env.DEBUG_TESTS;
@@ -76,9 +78,9 @@ export async function waitForModelsLoaded(page: Page) {
     // Already on the E2E model — nothing to do (e.g. a workspace opened with it).
     if ((await trigger.filter({ hasText: E2E_MODEL_RE }).count()) > 0) return;
 
-    // Open the picker, filter to the E2E model via its search box, and select it.
+    // Open the picker, open the E2E model's tab, and select it.
     await trigger.click();
-    await page.getByPlaceholder(/search models/i).fill(E2E_MODEL_LABEL);
+    await page.getByRole("tab", { name: new RegExp(`^${E2E_MODEL_TAB}`) }).click();
     await page.getByRole("menuitem", { name: E2E_MODEL_RE }).first().click();
     await expect(trigger).toContainText(E2E_MODEL_RE);
 }

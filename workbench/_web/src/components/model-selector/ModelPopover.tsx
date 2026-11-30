@@ -6,7 +6,7 @@ import { Check, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { PhoneMenu } from "@/components/ui/phone-menu";
-import { popoverMenuShellClass, popoverMenuShellStyle } from "@/components/ui/pill-popover";
+import { popoverMenuShellClass } from "@/components/ui/pill-popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
     MODEL_STATUS,
@@ -18,10 +18,13 @@ import {
 import type { Model } from "@/types/models";
 
 /**
- * Rich model picker body — search field + Base and Chat tabs over the open
- * group's heat-sorted rows + arrow-key navigation + a bottom fade while rows
- * are below the fold. A row is its status dot, name and publisher; the dot
- * alone carries the status, named in its tooltip.
+ * Rich model picker body — Base and Chat tabs over the open group's
+ * heat-sorted rows + arrow-key navigation + a bottom fade while rows are
+ * below the fold, under a search field where the host shows one. A row is its
+ * status dot, name and publisher; the dot alone carries the status, named in
+ * its tooltip. On a desktop the menu is sized to its text: rows a line and a
+ * half tall, in a box no wider than a long model name with its publisher. A
+ * phone has its own scale (`PhoneMenu`), with only the dot and name in a row.
  * Designed to be dropped inside any Popover or floating container.
  *
  * Hosted by:
@@ -39,15 +42,10 @@ interface ModelPopoverProps {
      * border. Used on the landing page to point users to the full workspace
      * catalog. */
     footer?: React.ReactNode;
-    /** When false, the search input is hidden. Useful on surfaces with a
-     * small pre-filtered model set (e.g. the landing page only-hot popover).
-     * Defaults to true. */
+    /** Shows a search field over the tabs, which takes the focus as the menu
+     * opens. A chart's menu shows it on a phone; no menu does on a desktop.
+     * Defaults to false. */
     showSearch?: boolean;
-    /** Tighter dimensions + minimal row chrome (drops the publisher). Use
-     * where the model set is already small and pre-filtered. A phone gets a
-     * narrower menu with the same minimal rows either way, at its own scale
-     * (`PhoneMenu`). */
-    compact?: boolean;
     /** When true, only runnable (hot/warm) models are listed — cold models
      * must be deployed first and aren't offered as active choices. The
      * currently-selected model is always kept visible so the selection never
@@ -64,17 +62,21 @@ interface ModelPopoverProps {
 
 type ModelGroup = "base" | "chat";
 
+/** The menu's width at every screen size: room for a long model name with
+ *  its publisher at the desktop's text size, and for the name alone at a
+ *  phone's. */
+ModelPopover.WIDTH = 300;
+
 /**
  * How far to pull the menu left of its trigger's left edge (a Radix
  * `alignOffset`, zero or negative) so it stays on screen: a host that turns
  * collision avoidance off, to keep the menu from flipping up, loses the
- * sideways shift too. The widths are the menu's own (its `w-[…]` classes).
+ * sideways shift too.
  */
 ModelPopover.alignOffsetFor = (trigger: HTMLElement | null): number => {
     if (!trigger) return 0;
     const margin = 8;
-    const phone = window.matchMedia("(max-width: 639px)").matches;
-    const width = Math.min(phone ? 300 : 380, window.innerWidth - 2 * margin);
+    const width = Math.min(ModelPopover.WIDTH, window.innerWidth - 2 * margin);
     const overflow = trigger.getBoundingClientRect().left + width - (window.innerWidth - margin);
     return overflow > 0 ? -overflow : 0;
 };
@@ -84,8 +86,7 @@ export function ModelPopover({
     selectedName,
     onSelect,
     footer,
-    showSearch = true,
-    compact = false,
+    showSearch = false,
     selectableOnly = false,
     isModelDisabled,
     disabledReason,
@@ -97,6 +98,13 @@ export function ModelPopover({
     // Search query is owned internally; consumers that hide the search
     // (showSearch=false) don't need to thread dead state through.
     const [query, setQuery] = React.useState("");
+
+    // Without a search field to take it, the focus goes to the menu itself
+    // as it opens, so its keys work and no tab is ringed.
+    const menuRef = React.useRef<HTMLDivElement>(null);
+    React.useEffect(() => {
+        if (!showSearch) menuRef.current?.focus();
+    }, [showSearch]);
 
     // Filter (case-insensitive substring on name + org) and sort by heat
     // within each group — hot first, then warm, cold, etc. The currently
@@ -209,17 +217,18 @@ export function ModelPopover({
 
     return (
         <div
+            ref={menuRef}
+            tabIndex={-1}
             onKeyDown={onKeyDown}
             // Cap to the room below the trigger (Radix var, inherited) so a tall
             // menu scrolls instead of flipping up or running off-screen.
             style={{
+                width: ModelPopover.WIDTH,
                 maxHeight: "var(--radix-popover-content-available-height)",
-                ...popoverMenuShellStyle(compact),
             }}
             className={cn(
-                popoverMenuShellClass(compact),
-                "flex max-w-[calc(100vw-1rem)] flex-col",
-                compact ? "w-[260px]" : "w-[300px] sm:w-[380px]",
+                popoverMenuShellClass(false),
+                "flex max-w-[calc(100vw-1rem)] flex-col outline-none",
             )}
         >
             {/* Search */}
@@ -228,7 +237,6 @@ export function ModelPopover({
                     className={cn(
                         "flex shrink-0 items-center gap-2 px-3 py-2.5 border-b",
                         PhoneMenu.SEARCH,
-                        compact && "border-primary/10",
                     )}
                 >
                     <Search className="size-3.5 text-muted-foreground shrink-0 max-md:size-4" />
@@ -257,7 +265,7 @@ export function ModelPopover({
             <div
                 role="tablist"
                 aria-label="Model type"
-                className="flex shrink-0 items-center gap-0.5 border-b px-2 py-1 max-md:gap-1 max-md:py-1.5"
+                className="flex shrink-0 items-center gap-0.5 border-b px-1.5 py-1 max-md:gap-1 max-md:px-2 max-md:py-1.5"
             >
                 {(
                     [
@@ -274,7 +282,7 @@ export function ModelPopover({
                         size="sm"
                         onClick={() => setTab(value)}
                         className={cn(
-                            "h-6 gap-1 px-2 text-xs text-muted-foreground",
+                            "h-6 gap-1 px-1.5 text-xs text-muted-foreground",
                             PhoneMenu.TAB,
                             tab === value && "bg-accent text-foreground dark:bg-accent/50",
                         )}
@@ -288,7 +296,12 @@ export function ModelPopover({
             {/* The open group's rows, which scroll inside their own cap. */}
             <div role="tabpanel" className="flex min-h-0 flex-auto flex-col overflow-y-auto">
                 {flat.length === 0 ? (
-                    <div className="text-center py-6 text-muted-foreground text-sm px-3">
+                    <div
+                        className={cn(
+                            "px-3 py-4 text-center text-xs text-muted-foreground max-md:py-6",
+                            PhoneMenu.NOTE,
+                        )}
+                    >
                         {query ? (
                             <>No models match &ldquo;{query}&rdquo;.</>
                         ) : (
@@ -303,18 +316,13 @@ export function ModelPopover({
                         onSelect={onSelect}
                         onHover={setActiveName}
                         rowRefs={rowRefs}
-                        compact={compact}
                         isDisabled={isDisabled}
                         disabledReason={disabledReason}
                     />
                 )}
             </div>
 
-            {footer && (
-                <div className={cn("shrink-0 border-t", compact && "border-primary/10")}>
-                    {footer}
-                </div>
-            )}
+            {footer && <div className="shrink-0 border-t">{footer}</div>}
         </div>
     );
 }
@@ -328,7 +336,6 @@ function Group({
     onSelect,
     onHover,
     rowRefs,
-    compact,
     isDisabled,
     disabledReason,
 }: {
@@ -338,7 +345,6 @@ function Group({
     onSelect: (name: string) => void;
     onHover: (name: string) => void;
     rowRefs: React.MutableRefObject<Map<string, HTMLButtonElement | null>>;
-    compact: boolean;
     isDisabled: (model: Model) => boolean;
     disabledReason?: string;
 }) {
@@ -351,9 +357,8 @@ function Group({
         if (list) setMoreBelow(list.scrollHeight - list.scrollTop - list.clientHeight > 1);
     }, []);
     React.useLayoutEffect(measure, [measure, rows.length]);
-    const maskFade = compact ? 24 : 36;
     const fadeMask = moreBelow
-        ? `linear-gradient(to bottom, black 0%, black calc(100% - ${maskFade}px), transparent 100%)`
+        ? "linear-gradient(to bottom, black 0%, black calc(100% - 36px), transparent 100%)"
         : undefined;
 
     return (
@@ -361,10 +366,7 @@ function Group({
             <div
                 ref={listRef}
                 onScroll={measure}
-                className={cn(
-                    "overflow-y-auto pb-1 max-md:max-h-64",
-                    compact ? "max-h-[140px]" : "max-h-[260px]",
-                )}
+                className="max-h-52 overflow-y-auto pb-1 max-md:max-h-64"
                 style={fadeMask ? { maskImage: fadeMask, WebkitMaskImage: fadeMask } : undefined}
             >
                 {rows.map((m) => (
@@ -377,7 +379,6 @@ function Group({
                         disabledReason={disabledReason}
                         onSelect={() => onSelect(m.name)}
                         onHover={() => onHover(m.name)}
-                        compact={compact}
                         ref={(el) => {
                             rowRefs.current.set(m.name, el);
                         }}
@@ -396,11 +397,10 @@ interface RowProps {
     disabledReason?: string;
     onSelect: () => void;
     onHover: () => void;
-    compact: boolean;
 }
 
 const Row = React.forwardRef<HTMLButtonElement, RowProps>(function Row(
-    { model, selected, active, disabled = false, disabledReason, onSelect, onHover, compact },
+    { model, selected, active, disabled = false, disabledReason, onSelect, onHover },
     ref,
 ) {
     const { org, label } = splitRepo(model.name);
@@ -409,12 +409,6 @@ const Row = React.forwardRef<HTMLButtonElement, RowProps>(function Row(
     // A gated/unavailable model, or one the active tool doesn't support, reads
     // as muted; a tool-unsupported model is additionally non-selectable.
     const muted = heat === "gated" || heat === "unavailable" || disabled;
-
-    const padX = cn(compact ? "px-2" : "px-3", PhoneMenu.ROW_INSET);
-    const selectedPad = cn(
-        compact ? "pl-[6px] pr-2" : "pl-[10px] pr-3",
-        PhoneMenu.ROW_INSET_MARKED,
-    );
 
     const button = (
         <button
@@ -429,32 +423,30 @@ const Row = React.forwardRef<HTMLButtonElement, RowProps>(function Row(
             className={cn(
                 "w-full grid items-center text-left outline-none",
                 disabled ? "cursor-not-allowed" : "cursor-pointer",
-                compact
-                    ? "gap-2 py-1 grid-cols-[8px_1fr_auto]"
-                    : "gap-2.5 py-1.5 grid-cols-[10px_1fr_auto]",
+                "grid-cols-[8px_1fr_auto] gap-2.5 border-l-2 px-2.5 py-1",
                 PhoneMenu.ROW,
                 "max-md:grid-cols-[10px_1fr_auto]",
                 selected
-                    ? cn("bg-primary/[0.06] border-l-2 border-primary", selectedPad)
-                    : cn("border-l-2 border-transparent", padX),
+                    ? cn("border-primary bg-primary/[0.06]", PhoneMenu.ROW_INSET_MARKED)
+                    : cn("border-transparent", PhoneMenu.ROW_INSET),
                 muted && "opacity-70",
             )}
         >
             <span
                 title={`${meta.label}: ${meta.detail}`}
-                className={cn("rounded-full", compact ? "size-1.5" : "size-2", PhoneMenu.DOT)}
+                className={cn("size-2 rounded-full", PhoneMenu.DOT)}
                 style={{
                     backgroundColor: meta.color,
-                    boxShadow: `0 0 0 ${compact ? 2 : 3}px color-mix(in oklab, ${meta.color} 13%, transparent)`,
+                    boxShadow: `0 0 0 3px color-mix(in oklab, ${meta.color} 13%, transparent)`,
                 }}
             >
                 <span className="sr-only">{meta.label}</span>
             </span>
             <span className="flex items-baseline gap-2 min-w-0">
+                {/* The name keeps its room; a long one's publisher is cut. */}
                 <span
                     className={cn(
-                        "font-mono truncate",
-                        compact ? "text-[11px]" : "text-xs",
+                        "max-w-full flex-none truncate font-mono text-xs",
                         PhoneMenu.MONO,
                         selected ? "font-semibold" : "font-medium",
                         muted ? "text-muted-foreground" : "text-foreground",
@@ -462,8 +454,8 @@ const Row = React.forwardRef<HTMLButtonElement, RowProps>(function Row(
                 >
                     {label}
                 </span>
-                {!compact && org && (
-                    <span className="text-xs text-muted-foreground truncate max-sm:hidden">
+                {org && (
+                    <span className="min-w-0 truncate text-xs text-muted-foreground max-md:hidden">
                         {org}
                     </span>
                 )}
