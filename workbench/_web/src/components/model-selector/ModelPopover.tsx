@@ -38,10 +38,9 @@ interface ModelPopoverProps {
     models: Model[];
     selectedName: string;
     onSelect: (name: string) => void;
-    /** Optional content rendered below the model groups, separated by a
-     * border. Used on the landing page to point users to the full workspace
-     * catalog. */
-    footer?: React.ReactNode;
+    /** Optional content at the end of the tabs' line. Home's menu points
+     * to the full catalog there. */
+    aside?: React.ReactNode;
     /** Shows a search field over the tabs, which takes the focus as the menu
      * opens. A chart's menu shows it on a phone; no menu does on a desktop.
      * Defaults to false. */
@@ -85,7 +84,7 @@ export function ModelPopover({
     models,
     selectedName,
     onSelect,
-    footer,
+    aside,
     showSearch = false,
     selectableOnly = false,
     isModelDisabled,
@@ -262,35 +261,38 @@ export function ModelPopover({
                 </div>
             )}
 
-            <div
-                role="tablist"
-                aria-label="Model type"
-                className="flex shrink-0 items-center gap-0.5 border-b px-1.5 py-1 max-md:gap-1 max-md:px-2 max-md:py-1.5"
-            >
-                {(
-                    [
-                        ["base", "Base", base.length],
-                        ["chat", "Chat", chat.length],
-                    ] as const
-                ).map(([value, label, count]) => (
-                    <Button
-                        key={value}
-                        type="button"
-                        role="tab"
-                        aria-selected={tab === value}
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setTab(value)}
-                        className={cn(
-                            "h-6 gap-1 px-1.5 text-xs text-muted-foreground",
-                            PhoneMenu.TAB,
-                            tab === value && "bg-accent text-foreground dark:bg-accent/50",
-                        )}
-                    >
-                        {label}
-                        <span className="tabular-nums text-muted-foreground">{count}</span>
-                    </Button>
-                ))}
+            <div className="flex shrink-0 items-center gap-2 border-b px-1.5 py-1 max-md:px-2 max-md:py-1.5">
+                <div
+                    role="tablist"
+                    aria-label="Model type"
+                    className="flex items-center gap-0.5 max-md:gap-1"
+                >
+                    {(
+                        [
+                            ["base", "Base", base.length],
+                            ["chat", "Chat", chat.length],
+                        ] as const
+                    ).map(([value, label, count]) => (
+                        <Button
+                            key={value}
+                            type="button"
+                            role="tab"
+                            aria-selected={tab === value}
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setTab(value)}
+                            className={cn(
+                                "h-6 gap-1 px-1.5 text-xs text-muted-foreground",
+                                PhoneMenu.TAB,
+                                tab === value && "bg-accent text-foreground dark:bg-accent/50",
+                            )}
+                        >
+                            {label}
+                            <span className="tabular-nums text-muted-foreground">{count}</span>
+                        </Button>
+                    ))}
+                </div>
+                {aside && <div className="ml-auto min-w-0">{aside}</div>}
             </div>
 
             {/* The open group's rows, which scroll inside their own cap. */}
@@ -321,8 +323,6 @@ export function ModelPopover({
                     />
                 )}
             </div>
-
-            {footer && <div className="shrink-0 border-t">{footer}</div>}
         </div>
     );
 }
