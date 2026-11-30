@@ -17,7 +17,7 @@ import { useWorkspace } from "@/stores/useWorkspace";
 import { selectedModelIn } from "@/components/model-selector/status";
 import { useUpdateChartConfig } from "@/lib/api/configApi";
 import { ChartModelPill } from "@/components/charts/ChartModelPill";
-import { chartModelFromConfig, isChartStale } from "@/lib/configModelDiff";
+import { chartModelFromConfig, isChartStale, savedChartView } from "@/lib/configModelDiff";
 import { isToolSupportedForModel } from "@/lib/toolSupport";
 
 interface JLensChart {
@@ -72,8 +72,8 @@ export function JLensDisplay() {
     // ── Persist heatmap UI state (pins, selection, layer window, appearance)
     // into the chart config, mirroring LogitLensDisplay. Debounced because the
     // widget emits on every interaction; restored on mount via the `uiState`
-    // prop below.
-    const savedUiState = jlensConfig?.data?.uiState as LogitLensUIState | undefined;
+    // prop below, when it was saved on this result's model.
+    const savedUiState = savedChartView(jlensConfig, jlensChart);
     const jlensConfigRef = useRef(jlensConfig);
     jlensConfigRef.current = jlensConfig;
     const saveUiStateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
