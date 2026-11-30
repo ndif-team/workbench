@@ -28,6 +28,23 @@ export function chartModelFromConfig(
     return chart?.data?.meta?.model ?? config?.data?.model ?? null;
 }
 
+/**
+ * The view a lens chart restores on its widget (its config's `uiState`: pins,
+ * selection, layer window), or none while the config names another model than
+ * the one the chart's data ran on. That is a run on a newly selected model
+ * until its config is saved: the view on file is the previous model's, and
+ * its layer window would cut the new result to that model's layer count.
+ */
+export function savedChartView<View>(
+    config: { data?: { model?: string; uiState?: View } } | undefined,
+    chart: ChartWithMeta | null | undefined,
+): View | undefined {
+    const ranOn = chart?.data?.meta?.model;
+    const savedOn = config?.data?.model;
+    if (ranOn && savedOn && ranOn !== savedOn) return undefined;
+    return config?.data?.uiState;
+}
+
 // ---- generic field-by-field equality ----------------------------------------------
 
 /**
