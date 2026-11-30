@@ -45,6 +45,19 @@ describe("PhoneMenu.side", () => {
     });
 });
 
+describe("PhoneMenu.matches", () => {
+    afterEach(() => {
+        delete (globalThis as { window?: unknown }).window;
+    });
+
+    it("is true only at a phone's width", () => {
+        screen(true);
+        expect(PhoneMenu.matches()).toBe(true);
+        screen(false);
+        expect(PhoneMenu.matches()).toBe(false);
+    });
+});
+
 describe("PhoneMenu.roomFor", () => {
     it("counts a menu's rows up to the ones it shows before it scrolls", () => {
         expect(PhoneMenu.roomFor(3, 96)).toBe(3 * PhoneMenu.ROW_HEIGHT + 96);

@@ -48,6 +48,11 @@ export class PhoneMenu {
     /** The room a long menu needs: its rows, with a heading, tabs or a footer. */
     static readonly ROOM = 320;
 
+    /** Whether the window is a phone's width now. */
+    static matches(): boolean {
+        return window.matchMedia(PhoneMenu.QUERY).matches;
+    }
+
     /** The room a menu of `rows` rows needs, with `chrome` pixels of
      *  headings, search field and padding around them. */
     static roomFor(rows: number, chrome: number): number {
@@ -68,7 +73,7 @@ export class PhoneMenu {
         room: number = PhoneMenu.ROOM,
     ): "top" | "bottom" {
         if (!trigger || preferred === "top") return preferred;
-        if (!window.matchMedia(PhoneMenu.QUERY).matches) return preferred;
+        if (!PhoneMenu.matches()) return preferred;
         const { top, bottom } = trigger.getBoundingClientRect();
         const below = window.innerHeight - bottom;
         return below < room && top > below ? "top" : "bottom";
