@@ -41,6 +41,9 @@ interface ModelPopoverProps {
     /** Optional content at the end of the tabs' line. Home's menu points
      * to the full catalog there. */
     aside?: React.ReactNode;
+    /** A narrower menu (`ModelPopover.NARROW`), for a host whose tab line
+     * holds only the tabs: a chart's menu on a desktop. */
+    narrow?: boolean;
     /** Shows a search field over the tabs, which takes the focus as the menu
      * opens. A chart's menu shows it on a phone; no menu does on a desktop.
      * Defaults to false. */
@@ -61,21 +64,23 @@ interface ModelPopoverProps {
 
 type ModelGroup = "base" | "chat";
 
-/** The menu's width at every screen size: room for a long model name with
- *  its publisher at the desktop's text size, and for the name alone at a
- *  phone's. */
+/** The menu's width: room for a long model name with its publisher at the
+ *  desktop's text size, and for the name alone at a phone's. */
 ModelPopover.WIDTH = 300;
+/** The width of a `narrow` menu: room for the longest model name. */
+ModelPopover.NARROW = 240;
 
 /**
  * How far to pull the menu left of its trigger's left edge (a Radix
  * `alignOffset`, zero or negative) so it stays on screen: a host that turns
  * collision avoidance off, to keep the menu from flipping up, loses the
- * sideways shift too.
+ * sideways shift too. `narrow` is the menu's own.
  */
-ModelPopover.alignOffsetFor = (trigger: HTMLElement | null): number => {
+ModelPopover.alignOffsetFor = (trigger: HTMLElement | null, narrow = false): number => {
     if (!trigger) return 0;
     const margin = 8;
-    const width = Math.min(ModelPopover.WIDTH, window.innerWidth - 2 * margin);
+    const own = narrow ? ModelPopover.NARROW : ModelPopover.WIDTH;
+    const width = Math.min(own, window.innerWidth - 2 * margin);
     const overflow = trigger.getBoundingClientRect().left + width - (window.innerWidth - margin);
     return overflow > 0 ? -overflow : 0;
 };
@@ -85,6 +90,7 @@ export function ModelPopover({
     selectedName,
     onSelect,
     aside,
+    narrow = false,
     showSearch = false,
     selectableOnly = false,
     isModelDisabled,
@@ -222,7 +228,7 @@ export function ModelPopover({
             // Cap to the room below the trigger (Radix var, inherited) so a tall
             // menu scrolls instead of flipping up or running off-screen.
             style={{
-                width: ModelPopover.WIDTH,
+                width: narrow ? ModelPopover.NARROW : ModelPopover.WIDTH,
                 maxHeight: "var(--radix-popover-content-available-height)",
             }}
             className={cn(
@@ -442,8 +448,9 @@ const Row = React.forwardRef<HTMLButtonElement, RowProps>(function Row(
             >
                 <span className="sr-only">{meta.label}</span>
             </span>
-            <span className="flex items-baseline gap-2 min-w-0">
-                {/* The name keeps its room; a long one's publisher is cut. */}
+            {/* One line: a publisher that does not fit beside its name wraps
+                under it, out of sight, so it shows whole or not at all. */}
+            <span className="flex h-4 min-w-0 flex-wrap content-start gap-x-2 overflow-hidden max-md:h-5">
                 <span
                     className={cn(
                         "max-w-full flex-none truncate font-mono text-xs",
@@ -455,7 +462,7 @@ const Row = React.forwardRef<HTMLButtonElement, RowProps>(function Row(
                     {label}
                 </span>
                 {org && (
-                    <span className="min-w-0 truncate text-xs text-muted-foreground max-md:hidden">
+                    <span className="flex-none text-xs text-muted-foreground max-md:hidden">
                         {org}
                     </span>
                 )}
