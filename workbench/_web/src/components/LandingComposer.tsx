@@ -222,28 +222,27 @@ function ModelTriggerPopover({
                     disabledReason={
                         toolType ? (unsupportedReasonFor(toolType) ?? undefined) : undefined
                     }
-                    footer={
+                    aside={
                         moreCount > 0 ? (
                             <Link
                                 href={loggedIn ? "/models" : "/login"}
                                 className={cn(
-                                    "flex items-center justify-between gap-2 px-3 py-1.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground transition-colors group",
-                                    PhoneMenu.FOOTER,
+                                    "group flex h-6 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground",
+                                    "max-md:h-9 max-md:text-sm",
                                 )}
                             >
-                                <span>
-                                    <span className="text-foreground font-medium tabular-nums">
+                                <span className="truncate">
+                                    <span className="font-medium tabular-nums text-foreground">
                                         {moreCount}
                                     </span>{" "}
-                                    more model{moreCount === 1 ? "" : "s"}
-                                    {!loggedIn && (
-                                        <span className="text-muted-foreground/70">
-                                            {" "}
-                                            — sign in to use
-                                        </span>
-                                    )}
+                                    more
+                                    <span className="max-md:hidden">
+                                        {loggedIn
+                                            ? ` model${moreCount === 1 ? "" : "s"}`
+                                            : " · sign in"}
+                                    </span>
                                 </span>
-                                <ArrowRight className="size-3 opacity-60 group-hover:translate-x-0.5 transition-transform max-md:size-4" />
+                                <ArrowRight className="size-3 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5 max-md:size-4" />
                             </Link>
                         ) : null
                     }
