@@ -124,7 +124,7 @@ export function ModelControl({
     const [open, setOpen] = React.useState(false);
     const [alignOffset, setAlignOffset] = React.useState(0);
     const [openSide, setOpenSide] = React.useState(side);
-    const [phone, setPhone] = React.useState(false);
+    const [narrow, setNarrow] = React.useState(false);
     const triggerRef = React.useRef<HTMLButtonElement>(null);
 
     // The tool of the chart currently open (from the route), so the picker can
@@ -255,9 +255,9 @@ export function ModelControl({
             open={open}
             onOpenChange={(next) => {
                 if (next) {
-                    const onPhone = PhoneMenu.matches();
-                    setPhone(onPhone);
-                    setAlignOffset(ModelPopover.alignOffsetFor(triggerRef.current, !onPhone));
+                    const desktop = !PhoneMenu.matches();
+                    setNarrow(desktop);
+                    setAlignOffset(ModelPopover.alignOffsetFor(triggerRef.current, desktop));
                     setOpenSide(PhoneMenu.side(triggerRef.current, side));
                 }
                 setOpen(next);
@@ -306,8 +306,7 @@ export function ModelControl({
                     models={models}
                     selectedName={selectedModel.name}
                     onSelect={handleSelect}
-                    showSearch={phone}
-                    narrow={!phone}
+                    narrow={narrow}
                     selectableOnly
                     isModelDisabled={
                         activeTool ? (m) => !isToolSupportedForModel(activeTool, m) : undefined
