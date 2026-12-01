@@ -67,8 +67,9 @@ type ModelGroup = "base" | "chat";
 /** The menu's width: room for a long model name with its publisher at the
  *  desktop's text size, and for the name alone at a phone's. */
 ModelPopover.WIDTH = 300;
-/** The width of a `narrow` menu: room for the longest model name. */
-ModelPopover.NARROW = 240;
+/** The width of a `narrow` menu: room for a long model name with the start
+ *  of its publisher. */
+ModelPopover.NARROW = 264;
 
 /**
  * How far to pull the menu left of its trigger's left edge (a Radix
@@ -448,8 +449,9 @@ const Row = React.forwardRef<HTMLButtonElement, RowProps>(function Row(
             >
                 <span className="sr-only">{meta.label}</span>
             </span>
-            {/* One line: a publisher that does not fit beside its name wraps
-                under it, out of sight, so it shows whole or not at all. */}
+            {/* One line: the name keeps its room and its publisher is cut to
+                what is left. With no room for even a letter of it, the
+                publisher wraps under the name, out of sight. */}
             <span className="flex h-4 min-w-0 flex-wrap content-start gap-x-2 overflow-hidden max-md:h-5">
                 <span
                     className={cn(
@@ -462,7 +464,7 @@ const Row = React.forwardRef<HTMLButtonElement, RowProps>(function Row(
                     {label}
                 </span>
                 {org && (
-                    <span className="flex-none text-xs text-muted-foreground max-md:hidden">
+                    <span className="min-w-0 max-w-max grow basis-5 truncate text-xs text-muted-foreground max-md:hidden">
                         {org}
                     </span>
                 )}
