@@ -21,9 +21,12 @@ import type { Model } from "@/types/models";
  * Rich model picker body — Base and Chat tabs over the open group's
  * heat-sorted rows + arrow-key navigation + a bottom fade while rows are
  * below the fold. A row is its status dot, name and publisher; the dot alone
- * carries the status, named in its tooltip. On a desktop the menu is sized to its text: rows a line and a
- * half tall, in a box no wider than a long model name with its publisher. A
- * phone has its own scale (`PhoneMenu`), with only the dot and name in a row.
+ * carries the status, named in its tooltip. The row under the pointer or the
+ * arrow keys is filled, on a device that can hover; the selected row keeps
+ * its own tint. On a desktop the menu is sized to its text: rows as tall as
+ * the other menus', in a box no wider than a long model name with its
+ * publisher. A phone has its own scale (`PhoneMenu`), with only the dot and
+ * name in a row.
  * Designed to be dropped inside any Popover or floating container.
  *
  * Hosted by:
@@ -311,7 +314,7 @@ function Group({
             <div
                 ref={listRef}
                 onScroll={measure}
-                className="max-h-52 overflow-y-auto pb-1 max-md:max-h-64"
+                className="max-h-60 overflow-y-auto pb-1 max-md:max-h-64"
                 style={fadeMask ? { maskImage: fadeMask, WebkitMaskImage: fadeMask } : undefined}
             >
                 {rows.map((m) => (
@@ -363,17 +366,21 @@ const Row = React.forwardRef<HTMLButtonElement, RowProps>(function Row(
             aria-current={selected ? "true" : undefined}
             aria-disabled={disabled || undefined}
             onClick={disabled ? undefined : onSelect}
-            onMouseEnter={onHover}
-            onFocus={onHover}
+            onMouseEnter={disabled ? undefined : onHover}
+            onFocus={disabled ? undefined : onHover}
             className={cn(
                 "w-full grid items-center text-left outline-none",
                 disabled ? "cursor-not-allowed" : "cursor-pointer",
-                "grid-cols-[8px_1fr_auto] gap-2.5 border-l-2 px-2.5 py-1",
+                "grid-cols-[8px_1fr_auto] gap-2.5 border-l-2 px-2.5 py-1.5",
                 PhoneMenu.ROW,
                 "max-md:grid-cols-[10px_1fr_auto]",
                 selected
                     ? cn("border-primary bg-primary/[0.06]", PhoneMenu.ROW_INSET_MARKED)
-                    : cn("border-transparent", PhoneMenu.ROW_INSET),
+                    : cn(
+                          "border-transparent",
+                          PhoneMenu.ROW_INSET,
+                          active && !disabled && "[@media(hover:hover)]:bg-accent",
+                      ),
                 muted && "opacity-70",
             )}
         >
