@@ -29,7 +29,8 @@ const NewBadge = () => (
 
 /** A launch tool's icon, by its display name. */
 function ToolIcon({ tool }: { tool: string }) {
-    const Icon = tool === ChatLaunch.TOOL ? MessageSquare : toolMeta(toolTypeFromDisplay(tool))?.Icon;
+    const Icon =
+        tool === ChatLaunch.TOOL ? MessageSquare : toolMeta(toolTypeFromDisplay(tool))?.Icon;
     return Icon ? <Icon className="size-4 shrink-0 text-muted-foreground" /> : null;
 }
 
